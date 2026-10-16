@@ -18,6 +18,7 @@ from .claude import ClaudeWatcher
 from .codex import CodexWatcher
 from .common import ascii_text
 from .frozen import apply_companion_update
+from .keepawake import KeepAwake
 from .link import Link
 from .rf_sync import RF_TAGS, RfSync
 from .shell import Shell
@@ -60,6 +61,7 @@ class Feed:
         self.updater = Updater()
         self.updater.check_async(force=True)
         self.rf_sync = RfSync(RF_STORE, send_clock=False)   # frame() sends Z| itself
+        self.keep_awake = KeepAwake(enabled=cfg.get("keep_awake", True))
         self.blackout = None                                 # set by run_tray (needs the UI thread)
         self.next_clock = 0.0
         self.worker = threading.Thread(target=self._command_worker, name="cmd-worker", daemon=True)
@@ -138,6 +140,9 @@ class Feed:
         if up:
             self.next_clock = 0.0   # send the clock with the first frame
         self.rf_sync.on_link(up)
+        # while the key is connected, hold the PC awake and off the lock screen (set on this,
+        # the long-lived BLE thread, so the request lives across reconnects and clears when it drops)
+        self.keep_awake.set_linked(up)
         if self.blackout is not None:
             self.blackout.on_link(status)
 
@@ -228,6 +233,7 @@ class Feed:
                 self._emit(f"X|{seq}|-1")
 
     def shutdown(self):
+        self.keep_awake.release()      # never leave the PC pinned awake after we quit
         if self.shell:
             self.shell.stop()
 

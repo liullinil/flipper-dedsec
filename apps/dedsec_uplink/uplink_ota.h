@@ -15,7 +15,7 @@
  *                   UA|written            ack: bytes written so far (also used to resync)
  */
 
-#define UPLINK_VERSION "1.5.2"
+#define UPLINK_VERSION "1.5.3"
 
 typedef enum {
     OtaIdle,

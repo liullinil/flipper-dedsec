@@ -73,10 +73,25 @@ lifts by itself — no PIN needed, the key is in your pocket. A blackout you mad
 Flipper right next to the PC, stays until OK on the Flipper or the PIN, so a brief Bluetooth hiccup can
 never open it.
 
-The curtain does not fight the operating system: it never keeps the PC awake and never blocks Windows'
-own lock or sleep, so the machine still sleeps and Windows still auto-locks on their own schedule. Only
-Alt+Tab and Alt+F4 are swallowed so a stray key cannot tear it down; the Windows key, Win+L and
-Ctrl+Alt+Del all pass through. This is a privacy curtain, not a Windows credential provider.
+The curtain itself does not fight the operating system: it never calls any power API and never blocks
+Windows' own lock or sleep. Only Alt+Tab and Alt+F4 are swallowed so a stray key cannot tear it down;
+the Windows key, Win+L and Ctrl+Alt+Del all pass through. This is a privacy curtain, not a Windows
+credential provider. (While the Flipper is still connected the PC is held awake — see *Stays awake
+while the key is connected* below — so a blackout you make at the desk stays lit; walk away and the
+link drops, and the machine sleeps and locks as usual.)
+
+## Stays awake while the key is connected
+
+While the Flipper — the key — is connected over Bluetooth, the PC will not go to sleep, turn its
+display off, or slide to the lock screen on its own. You are sitting at the desk with the key in
+reach, so the machine stays awake under you. The moment the key goes away (you walk off, close the
+Uplink app, or pause the uplink) the hold is released and the PC sleeps and auto-locks on its usual
+schedule again — which is also what lets *Auto Blackout* and Windows' own lock take over.
+
+It is a transient request (`SetThreadExecutionState`), not a settings change: nothing is written to
+your power plan or registry, and the hold is dropped the instant the link drops or the companion
+quits — there is nothing left pinned awake if it ever crashes. On by default; set `"keep_awake": false`
+in `config.json` to let the PC sleep and lock as usual even with the Flipper linked.
 
 **Auto Blackout** (tray panel, off by default): the PC blacks out by itself when the Flipper's link is
 lost for 45 s, which is what happens when you walk away with the Flipper in your pocket, and lifts again
@@ -256,7 +271,8 @@ There is nothing to set up:
   `.fap` over Bluetooth while it is connected (a failed attempt is retried after 10 minutes).
 - The remote shell is on and uses `cmd`; `%LOCALAPPDATA%\DedSecUplink\config.json` can switch it to
   `"shell": "powershell"` or turn it off with `"cmd_enabled": false`. The same file keeps the Blackout
-  settings (`blackout_auto`, the hashed `blackout_pin`).
+  settings (`blackout_auto`, the hashed `blackout_pin`) and the keep-awake toggle (`keep_awake`, on by
+  default — the PC stays awake and unlocked while the Flipper is connected).
 
 Command line (`.exe` or `.pyw`): `--console` (log to the console), `--dump` (print one data frame, no BLE),
 `--install-autostart` / `--uninstall-autostart`, `--install-claude-hooks` / `--remove-claude-hooks`.

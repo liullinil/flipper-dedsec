@@ -14,6 +14,7 @@ RUN_NAME = "DedSecUplink"
 DEFAULTS = {
     "cmd_enabled": True,     # allow the Flipper to run shell commands on this PC
     "shell": "cmd",          # "cmd" or "powershell"
+    "keep_awake": True,      # keep the PC awake and unlocked while the Flipper (the key) is connected
     "blackout_auto": False,  # Blackout the PC by itself when the Flipper's link is lost
     "blackout_pin": None,    # {"salt": hex, "hash": hex} of the PIN that unlocks the Blackout screen
 }

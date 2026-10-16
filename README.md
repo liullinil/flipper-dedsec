@@ -25,6 +25,7 @@ A Flipper Zero project in a Watch Dogs / DedSec style for **Unleashed firmware**
 | **RF** | RF Hunter: passive Sub-GHz scan / capture / follow and NFC-field detection, journal on the SD card; every capture is decoded on the spot (KeeLoq, Princeton/EV1527, CAME, Nice, Starline, weather sensors...) and Follow is a Geiger counter |
 
 - **Blackout**: OK on the SYS tab (or a lost link, if you turn that on) minimises everything, mutes the PC and covers every monitor with a DedSec lock screen; the PIN or the Flipper opens it again.
+- **Stays awake while the key is near**: as long as the Flipper is connected, the PC will not sleep or auto-lock; walk away and it drops back to its usual schedule.
 - **Vibrates** when a session needs you (question / approval, or the agent finished its turn) and when the console replies.
 - **Four font sizes** (Micro, Small, Normal, Large) for every tab; Cyrillic in session names, details and console output.
 - **Vertical mode** for holding the Flipper upright.
