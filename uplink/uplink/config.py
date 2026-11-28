@@ -12,11 +12,10 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_NAME = "DedSecUplink"
 
 DEFAULTS = {
+    "auto_firmware": True,
     "cmd_enabled": False,    # opt in to commands from the paired Flipper
     "shell": "cmd",          # "cmd" or "powershell"
     "keep_awake": True,      # keep the PC awake and unlocked while the Flipper (the key) is connected
-    "blackout_auto": False,  # Blackout the PC by itself when the Flipper's link is lost
-    "blackout_pin": None,    # {"salt": hex, "hash": hex} of the PIN that unlocks the Blackout screen
 }
 
 
@@ -28,15 +27,6 @@ def load():
     except (OSError, ValueError):
         pass
     return cfg
-
-
-def save(cfg):
-    os.makedirs(APP_DIR, exist_ok=True)
-    try:
-        with open(CONFIG_PATH, "w", encoding="utf-8") as fh:
-            json.dump(cfg, fh, indent=2)
-    except OSError as exc:
-        log.warning("cannot save config: %s", exc)
 
 
 # --------------------------------------------------------------------------- autostart

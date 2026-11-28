@@ -30,7 +30,6 @@ or copy the new FAP to the SD card first. The older FAP advertises an unpaired p
 
 - **SYS** — CPU, RAM, network, disk. *Bars* mode autoscales network and disk to a rolling maximum
   (there is no fixed ceiling); *Text* mode shows exact up/down and read/write rates. CPU history graph.
-  OK here is **Blackout**: the PC's own DedSec lock screen (see below).
 - **CDX** — Codex sessions (`codex --profile router` in a terminal and the Codex desktop app). Sub-agents
   appear as `- name nickname` rows under their root; the root shows `done/total` sub-agents.
 - **CLD** — Claude Code sessions (CLI and the Code tab of Claude Desktop); progress from the todo list.
@@ -52,7 +51,7 @@ The header shows the tabs (a blinking `!` marks a tab that needs you), three sig
 |---|---|
 | ◀ ▶ | switch tabs; ▶ on the last tab opens the settings |
 | ▲ ▼ | select a session · scroll the details · scroll the console |
-| OK | open / close session details; on CMD: type a command, or input for the running one; on SYS: Blackout the PC (OK again to confirm, or restore it) |
+| OK | open / close session details; on CMD: type a command, or input for the running one |
 | OK (hold) | settings |
 | Back | back / exit; on CMD while a command runs: cancel it (Ctrl+C) |
 
@@ -60,50 +59,18 @@ When a session starts waiting for you the Flipper vibrates, blinks the LED and s
 `!! APPROVAL NEEDED !!` (a question or approval) or `>> YOUR TURN <<` (the agent finished its turn).
 OK on the banner opens that session.
 
-## Blackout
-
-![Blackout](../docs/uplink_blackout.png)
-
-OK on the SYS tab asks `BLACKOUT THE PC?`; OK again and the companion minimises every window, mutes the
-sound and covers every monitor with a DedSec lock screen. One of eight scenes is picked at random, each
-with its own accent palette, so it never looks the same twice: a glitching wordmark, code rain, the
-profiler reticle, a scanned skyline, circuit traces, a radar sweep, an animated equalizer or the ctOS
-node map (no skulls). On top: the clock, a ticker of taglines, a **PIN** field and a **POWER OFF** button
-(click it twice). The PIN unlocks it; so does OK on the Flipper's SYS tab, which shows `>> BLACKOUT <<` —
-the Flipper is the key. On unlock the windows come back where they were and the sound is unmuted (if it
-was on).
-
-**Coming back unlocks.** When you return and the Flipper reconnects after you were away, the screen
-lifts by itself — no PIN needed, the key is in your pocket. A blackout you made at the desk, with the
-Flipper right next to the PC, stays until OK on the Flipper or the PIN, so a brief Bluetooth hiccup can
-never open it.
-
-The curtain itself does not fight the operating system: it never calls any power API and never blocks
-Windows' own lock or sleep. Only Alt+Tab and Alt+F4 are swallowed so a stray key cannot tear it down;
-the Windows key, Win+L and Ctrl+Alt+Del all pass through. This is a privacy curtain, not a Windows
-credential provider. (While the Flipper is still connected the PC is held awake — see *Stays awake
-while the key is connected* below — so a blackout you make at the desk stays lit; walk away and the
-link drops, and the machine sleeps and locks as usual.)
-
 ## Stays awake while the key is connected
 
 While the Flipper — the key — is connected over Bluetooth, the PC will not go to sleep, turn its
 display off, or slide to the lock screen on its own. You are sitting at the desk with the key in
 reach, so the machine stays awake under you. The moment the key goes away (you walk off, close the
 Uplink app, or pause the uplink) the hold is released and the PC sleeps and auto-locks on its usual
-schedule again — which is also what lets *Auto Blackout* and Windows' own lock take over.
+schedule again.
 
 It is a transient request (`SetThreadExecutionState`), not a settings change: nothing is written to
 your power plan or registry, and the hold is dropped the instant the link drops or the companion
 quits — there is nothing left pinned awake if it ever crashes. On by default; set `"keep_awake": false`
 in `config.json` to let the PC sleep and lock as usual even with the Flipper linked.
-
-**Auto Blackout** (tray panel, off by default): the PC blacks out by itself when the Flipper's link is
-lost for 45 s, which is what happens when you walk away with the Flipper in your pocket, and lifts again
-when you come back and it reconnects. It arms ten minutes after the companion starts (the panel shows
-`ARMS IN n MIN`), so after a reboot there is time to turn it off; closing the Uplink app on the Flipper
-on purpose, or pausing the uplink, never triggers it. The first use asks for a PIN (4-12 digits, `SET BLACKOUT PIN` in the panel changes it later); it is
-stored as a salted PBKDF2 hash in `config.json`. `BLACKOUT NOW` in the panel locks straight away.
 
 ## Vertical mode and font sizes
 
@@ -157,7 +124,27 @@ on new installations. To enable CMD on your own paired PC, set `"cmd_enabled": t
 
 ## Over-the-air updates
 
-### Install the full firmware
+### Automatic full-firmware updates
+
+Automatic firmware updates are enabled by default. The Windows companion checks the running
+DedSec F7 **firmware version** over USB, or over the stock PIN-paired Flipper Bluetooth
+profile when no USB Flipper is present. It downloads a newer GitHub release, checks the
+archive digest, verifies each file on the SD card and hands the package to the system updater.
+After reboot it reads the installed version on the next connection. The tray shows progress.
+
+Leave the Flipper at its home screen with at least 20% charge. With both Bluetooth profiles
+paired, the 1.9+ Uplink app can return to the home screen automatically when the verified
+package is ready. An active command, settings or keyboard view can finish first. If another
+app is open, the companion waits. When several USB Flippers (or several paired stock Flippers
+without USB) are present, use the manual installer to choose the target. A stock or third-party
+firmware installation can be migrated using the manual installer.
+
+After an interruption, the companion retries and reuses verified files on the SD card.
+If the Flipper repeatedly boots the previous version after accepting the update, the
+companion increases the time between attempts up to one day. Set `"auto_firmware": false`
+in `%LOCALAPPDATA%\DedSecUplink\config.json` and restart Uplink to opt out of automatic firmware installs.
+
+### Manually install a firmware package
 
 1. Exit the Flipper app to the device's home screen. Turn on Bluetooth under **Settings → Bluetooth**.
    In Windows Bluetooth settings pair **Flipper <name>** using the PIN on the Flipper. This stock
@@ -174,7 +161,7 @@ on new installations. To enable CMD on your own paired PC, set `"cmd_enabled": t
 ### Update the FAP and companion
 
 The companion checks the latest [GitHub release](https://github.com/liullinil/flipper-dedsec/releases)
-every 30 minutes. When the connected Flipper runs an older app it installs the new one by itself:
+at startup and every five minutes. When the connected Flipper runs an older app it installs the new one by itself:
 
 1. it downloads `dedsec_uplink.fap` from the release and checks its GitHub SHA-256;
 2. it streams the file over BLE in base64 chunks with an acknowledgement window (lost chunks are re-sent;
@@ -196,17 +183,16 @@ A hooded-skull icon appears in the tray (Windows may hide it under the `^` arrow
 The ring shows the link: green connected, yellow searching, grey paused, red error.
 
 Click the icon to see the connection, session counts, versions and update progress. The panel opens
-the script library, Bluetooth pairing demo, firmware updater and Blackout controls.
+the script library, Bluetooth pairing demo and firmware updater.
 
 - **Start with Windows** and the **Claude Code hooks** are switched on at every start (if something turned
   them off, they come back).
-- **Updates are automatic.** Every 30 minutes the companion checks the latest release. `DedSecUplink.exe`
-  downloads its new version, swaps itself and restarts; a Flipper app older than the release gets the new
-  `.fap` over Bluetooth while it is connected (a failed attempt is retried after 10 minutes).
+- **Updates are automatic.** The companion checks GitHub at startup and every five minutes. If the
+  computer is offline it retries after one minute. A newer `DedSecUplink.exe` downloads in the
+  background, verifies its release SHA-256 and restarts once active device transfers have finished.
+  The previous executable is kept through startup so a failed launch can be rolled back.
 - The optional remote shell uses `cmd`. Enable it with `"cmd_enabled": true` in
-  `%LOCALAPPDATA%\DedSecUplink\config.json`. The same file keeps the Blackout
-  settings (`blackout_auto`, the hashed `blackout_pin`) and the keep-awake toggle (`keep_awake`, on by
-  default — the PC stays awake and unlocked while the Flipper is connected).
+  `%LOCALAPPDATA%\DedSecUplink\config.json`. The same file controls `keep_awake`. By default the PC stays awake while the Flipper is connected.
 
 Command line (`.exe` or `.pyw`): `--console` (log to the console), `--dump` (print one data frame, no BLE),
 `--install-autostart` / `--uninstall-autostart`, `--install-claude-hooks` / `--remove-claude-hooks`.
@@ -269,7 +255,7 @@ I|X|idx|key|state|done|total|age|attn|name|detail
 O|seq|text   X|seq|code   W|cwd           command output / exit code / shell directory
 N|tag|size                               a newer release exists
 UB|tag|size|crc32   UD|offset|base64   UE|tag     update transfer
-BO|active|auto                           Blackout: the lock screen is up (1/0); auto 0 off, 1 arming, 2 armed
+FW_HOME|tag                              return to the stock update service (1.9+)
 B                                        the PC is going away
 ```
 
@@ -277,10 +263,8 @@ Flipper → PC (notify, `de5ec002-…`):
 
 ```
 C|seq|command   T|seq|text   K|seq       run / send stdin text / cancel a command
-V|version                                app version (on connect and every 30 s)
+V|app_version|firmware_version|hardware_uid|stock_ble_address     on connect and every 30 s
 U|tag   UA|written                       request an update / acknowledge bytes written
-BO|1   BO|0                              Blackout the PC / restore it (SYS tab)
-BB                                       the app is closing on purpose (never an auto Blackout)
 ```
 
 `state`: `W` working, `A` needs an answer or approval, `I` your turn, `S` idle.

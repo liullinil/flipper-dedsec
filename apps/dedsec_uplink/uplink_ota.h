@@ -15,7 +15,7 @@
  *                   UA|written            ack: bytes written so far (also used to resync)
  */
 
-#define UPLINK_VERSION "1.8.0"
+#define UPLINK_VERSION "1.9.0"
 
 typedef enum {
     OtaIdle,
@@ -31,6 +31,7 @@ typedef struct {
     char tmp_path[136];
     char tag[16];       // newest version the PC told us about
     bool available;     // tag is newer than UPLINK_VERSION
+    bool recovery_needed; // Keep the verified backup if restoring the installed image failed
     bool notified;      // user already alerted for this tag
     uint32_t size;
     uint32_t written;

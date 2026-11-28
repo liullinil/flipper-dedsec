@@ -1,10 +1,7 @@
 """Keep Windows awake and unlocked while the Flipper (the key) is connected.
 
-The owner wanted the PC to stay awake and never slip to the lock screen while their Flipper -- the
-key -- is linked over Bluetooth: you are sitting at the desk with the key in reach, so the machine
-should not doze off or auto-lock under you.  The moment the key goes away the request is dropped and
-the PC sleeps and locks on its own schedule again (which is also what lets an auto-blackout, and
-Windows' own lock, take over once you have actually walked off).
+The companion holds a Windows power request while the Flipper is connected over Bluetooth.
+When the link drops, Windows resumes its configured sleep and lock schedule.
 
 The mechanism is ``SetThreadExecutionState`` with ``ES_CONTINUOUS | ES_SYSTEM_REQUIRED |
 ES_DISPLAY_REQUIRED``.  It is a transient request, not a persistent system setting: nothing is

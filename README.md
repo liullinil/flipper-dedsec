@@ -6,9 +6,9 @@
 
 ## Установка
 
-1. Скачайте `dedsec-f7-1.8.0.tgz` и `DedSecUplink.exe` из [релиза 1.8.0](https://github.com/liullinil/flipper-dedsec/releases/tag/v1.8.0).
-2. Для установки по USB откройте qFlipper и выберите **Install from file** → архив `.tgz`. Также можно распаковать папку из архива целиком в **SD/update/** и открыть её **update.fuf** на Flipper.
-3. Для установки по Bluetooth вернитесь на рабочий стол Flipper, включите Bluetooth и выполните сопряжение штатного **Flipper** в настройках Windows по коду с его экрана. В трее Uplink откройте **Firmware OTA…**, выберите устройство и пакет, затем **Install and reboot Flipper**. Companion сверяет скачанный релиз по SHA-256, проверяет файлы на карте и передаёт установку штатному загрузчику.
+1. Для первой установки скачайте `dedsec-f7-1.9.0.tgz` и `DedSecUplink.exe` из [релиза 1.9.0](https://github.com/liullinil/flipper-dedsec/releases/tag/v1.9.0).
+2. При первом переходе с другой прошивки откройте в qFlipper **Install from file** и выберите архив `.tgz`. Также можно распаковать папку из архива в **SD/update/** и открыть её **update.fuf** на Flipper.
+3. Запустите `DedSecUplink.exe`. При запуске и затем каждые пять минут компаньон проверяет релиз на GitHub. Свежий EXE устанавливается с перезапуском, полная прошивка DedSec — на подключённый по USB Flipper или по сопряжённому Bluetooth, когда кабеля нет. Для Bluetooth один раз свяжите штатный профиль **Flipper** с Windows. Оставьте устройство на рабочем столе с зарядом от 20%. Uplink проверяет SHA-256 релиза, записанные файлы и версию после перезагрузки. Для ручной установки другого пакета есть **Firmware OTA…** в трее.
 4. Для мониторинга запустите на Flipper **Apps → Bluetooth → DedSec Uplink**. В настройках Bluetooth Windows отдельно свяжите профиль **DedSec** с этим же Flipper по коду на экране. После этого в трее появится подключение, а на Flipper — вкладки **CDX** и **CLD**.
 
 Образ включает приложения и ресурсы microSD. Отдельный `dedsec_uplink.fap` в релизе предназначен для обновления только Uplink.

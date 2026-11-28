@@ -14,6 +14,8 @@ import base64
 import hashlib
 import json
 import logging
+import os
+from pathlib import Path
 import re
 import ssl
 import sys
@@ -25,8 +27,9 @@ import zlib
 REPO = "liullinil/flipper-dedsec"
 ASSET = "dedsec_uplink.fap"
 COMPANION_ASSET = "DedSecUplink.exe"
-COMPANION_VERSION = "1.8.0"
-CHECK_EVERY = 30 * 60      # seconds between release checks
+COMPANION_VERSION = "1.9.0"
+CHECK_EVERY = 5 * 60       # seconds between successful release checks
+CHECK_RETRY = 60           # retry sooner when the PC started offline
 CHUNK = 192                # raw bytes per chunk (256 base64 chars, fits the Flipper's line buffer)
 WINDOW = 4                 # chunks in flight for apps from 1.2.0 on
 OLD_APP_WINDOW = 1         # before 1.2.0 the app's BLE thread blocks when it gets data too fast
@@ -87,7 +90,8 @@ class Updater:
         self.flipper_version = None
         self.latest = None          # {"tag", "url", "size"}
         self.latest_companion = None
-        self.last_check = 0.0
+        self.latest_firmware = None
+        self.next_check = 0.0
         self.checking = False
         self.on_change = None
         self.auto_retry_at = 0.0    # next automatic push to an older Flipper app
@@ -107,12 +111,14 @@ class Updater:
 
     # ------------------------------------------------------------------ release check
     def check_async(self, force=False):
-        if self.checking or (not force and time.time() - self.last_check < CHECK_EVERY):
-            return
-        self.checking = True
+        with self.lock:
+            if self.checking or (not force and time.monotonic() < self.next_check):
+                return
+            self.checking = True
         threading.Thread(target=self._check, name="release-check", daemon=True).start()
 
     def _check(self):
+        delay = CHECK_RETRY
         try:
             req = urllib.request.Request(
                 f"https://api.github.com/repos/{self.repo}/releases/latest",
@@ -121,22 +127,26 @@ class Updater:
                 rel = json.load(resp)
             asset = release_asset(self.repo, rel, ASSET, 512 * 1024)
             companion = release_asset(self.repo, rel, COMPANION_ASSET, 128 * 1024 * 1024)
+            bundle_name = f"dedsec-f7-{rel['tag_name'][1:]}.tgz"
+            firmware = release_asset(self.repo, rel, bundle_name, 64 * 1024 * 1024)
             with self.lock:
+                changed = (asset, companion, firmware) != (self.latest, self.latest_companion, self.latest_firmware)
                 self.latest, self.latest_companion = asset, companion
+                self.latest_firmware = firmware
+            if changed:
+                log.info("update feed: %s", rel["tag_name"])
+            delay = CHECK_EVERY
         except Exception as exc:
             log.warning("release check failed: %s", exc)
         finally:
-            self.last_check = time.time()
-            self.checking = False
+            with self.lock:
+                self.next_check = time.monotonic() + delay
+                self.checking = False
             if self.on_change:
                 try:
                     self.on_change()
                 except Exception:
                     log.debug("update menu refresh failed", exc_info=True)
-
-    def flipper_supports(self, *version):
-        """True once the Flipper reported an app version at least `version` (lines it understands)."""
-        return bool(self.flipper_version) and parse_version(self.flipper_version) >= tuple(version)
 
     def set_flipper_version(self, version):
         if version != self.flipper_version:
@@ -208,13 +218,20 @@ class Updater:
         def worker():
             temp_path = target_path + ".new"
             try:
+                failed = Path(target_path + ".failed-update")
+                if (failed.is_file() and time.time() - failed.stat().st_mtime < AUTO_RETRY
+                        and failed.read_text(encoding="ascii").strip().lower() == latest["sha256"]):
+                    raise RuntimeError("Previous launch failed; retrying after cooldown")
                 data = download_asset(latest)
                 with open(temp_path, "wb") as fh:
                     fh.write(data)
-                callback(temp_path, None)
+                    fh.flush()
+                    os.fsync(fh.fileno())
             except Exception as exc:
                 log.warning("companion update download failed: %s", exc)
                 callback(None, str(exc))
+            else:
+                callback(temp_path, None)
 
         threading.Thread(target=worker, name="companion-update", daemon=True).start()
 

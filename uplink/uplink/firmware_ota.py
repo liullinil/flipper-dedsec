@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 
 from bleak import BleakClient
 
-from .firmware_rpc import FirmwareRpc
+from .firmware_rpc import FirmwareRpc, device_operation
 from .paired_ble import paired_devices
 from .updater import REPO, download_asset, open_release_url, release_asset
 
@@ -82,7 +82,7 @@ class Package:
         self.total = total
         self.version = manifest.get("Info", "F7")[:80]
 
-    async def install(self, rpc, progress):
+    async def install(self, rpc, progress, before_install=None, on_prepared=None):
         await rpc.mkdir("/ext/update")
         await rpc.mkdir(self.folder)
         written = 0
@@ -93,7 +93,9 @@ class Package:
             await rpc.write_verified(f"{self.folder}/{name}", data, file_progress)
             written += len(data)
         progress("Checking update.fuf on the Flipper…")
-        await rpc.start_update(f"{self.folder}/update.fuf")
+        if before_install is not None:
+            await before_install()
+        await rpc.start_update(f"{self.folder}/update.fuf", on_prepared)
 
 
 def stock_profile(_device, adv):
@@ -107,6 +109,15 @@ async def discover():
 
 
 async def install(device, package, progress):
+    if not device_operation.acquire(blocking=False):
+        raise RuntimeError("An update or file transfer is already in progress.")
+    try:
+        await _install_ble(device, package, progress)
+    finally:
+        device_operation.release()
+
+
+async def _install_ble(device, package, progress):
     async with BleakClient(device, timeout=30) as client:
         rpc = FirmwareRpc(client)
         await rpc.start()

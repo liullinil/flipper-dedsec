@@ -5,6 +5,7 @@ The radio reports fresh receive credit as a big-endian uint32 once its buffer em
 """
 import asyncio
 import hashlib
+import threading
 
 from .paired_ble import protected_characteristic
 
@@ -16,6 +17,8 @@ SYSTEM_REBOOT, SYSTEM_UPDATE, UPDATE_RESPONSE = 31, 41, 46
 EMPTY = 4
 ALREADY_EXISTS, MISSING = 6, 7
 TIMEOUT = 40
+# The script sender, firmware installers and EXE restart share device ownership.
+device_operation = threading.Lock()
 UPDATE_ERRORS = {
     1: "invalid manifest path", 2: "missing manifest folder", 3: "invalid manifest",
     4: "missing updater", 5: "updater CRC mismatch", 6: "cannot save manifest pointer",
@@ -136,8 +139,10 @@ class FirmwareRpc:
                 self.rx, message[offset:offset + count], response=False), TIMEOUT)
             offset += count
 
-    async def _response(self, kind, allowed=()):
-        response = await asyncio.wait_for(self.responses.get(), TIMEOUT)
+    async def _next_response(self):
+        return await asyncio.wait_for(self.responses.get(), TIMEOUT)
+
+    def _payload(self, response, kind, allowed=()):
         if isinstance(response, Exception):
             raise response
         status = response.get(2, 0)
@@ -151,6 +156,25 @@ class FirmwareRpc:
         if status or kind not in response:
             raise ValueError(f"Flipper rejected RPC {self.command_id} (status {status})")
         return fields(response[kind])
+
+    async def _response(self, kind, allowed=()):
+        return self._payload(await self._next_response(), kind, allowed)
+
+    async def properties(self, command, reply):
+        self.command_id += 1
+        await self._send(command, b"")
+        values = {}
+        while True:
+            response = await self._next_response()
+            pair = self._payload(response, reply)
+            values[pair[1].decode()] = pair.get(2, b"").decode()
+            if not response.get(3):
+                return values
+
+    async def loader_busy(self):
+        self.command_id += 1
+        await self._send(17, b"")
+        return bool((await self._response(18)).get(1, 0))
 
     async def mkdir(self, path):
         self.command_id += 1
@@ -182,9 +206,11 @@ class FirmwareRpc:
         if await self.md5(path) != checksum:
             raise ValueError(f"SD checksum mismatch for {path.rsplit('/', 1)[-1]}")
 
-    async def start_update(self, path):
+    async def start_update(self, path, on_prepared=None):
         self.command_id += 1
         await self._send(SYSTEM_UPDATE, blob(1, path.encode()))
         await self._response(UPDATE_RESPONSE)
+        if on_prepared is not None:
+            on_prepared()
         self.command_id += 1
         await self._send(SYSTEM_REBOOT, number(1, 2))  # UPDATE, no reply before reboot

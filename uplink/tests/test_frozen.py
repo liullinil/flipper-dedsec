@@ -54,9 +54,10 @@ def test_update_script_waits_swaps_restarts_and_checks():
                                   r"C:\Users\x\AppData\Local\DedSecUplink\update.log")
     assert "foreach ($id in @(11, 22))" in script
     assert "$p.ProcessName -eq 'DedSecUplink'" in script
-    assert "Move-Item -LiteralPath 'C:\\Temp\\new.exe' -Destination 'D:\\o''neil\\DedSecUplink.exe'" in script
-    assert ("Start-Process -FilePath 'D:\\o''neil\\DedSecUplink.exe' -WorkingDirectory 'D:\\o''neil'"
-            " -PassThru") in script
+    assert "$download = 'C:\\Temp\\new.exe'" in script
+    assert "$target = 'D:\\o''neil\\DedSecUplink.exe'" in script
+    assert "[IO.File]::Replace($download, $target, $backup, $true)" in script
+    assert "Start-Process -FilePath $target -WorkingDirectory 'D:\\o''neil' -PassThru" in script
     assert "if ($new.HasExited)" in script and "'explorer.exe'" in script
     assert script.splitlines()[-1] == "try { Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force } catch {}"
     # a note that cannot be written (the log held open elsewhere) must not stop the swap: the
@@ -65,6 +66,7 @@ def test_update_script_waits_swaps_restarts_and_checks():
     note = script[script.index("function Note"):script.index("try {" + crlf + "  foreach")]
     assert "try {" in note and "} catch {" in note
     tail = script[script.index("} catch {" + crlf + "  Note ('failed: '"):]
+    assert "[IO.File]::Replace($backup, $target, $download, $true)" in tail
     assert "Start-Process -FilePath 'explorer.exe'" in tail
 
 

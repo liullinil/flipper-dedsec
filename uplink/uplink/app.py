@@ -13,11 +13,11 @@ import webbrowser
 from collections import deque
 
 from . import config, hooks
-from .blackout import AUTO_ARMED, AUTO_ARMING, Blackout
+from .auto_updates import AutomaticUpdates
+from .auto_firmware import AutoFirmware
 from .claude import ClaudeWatcher
 from .codex import CodexWatcher
 from .common import ascii_text
-from .frozen import apply_companion_update
 from .keepawake import KeepAwake
 from .link import Link
 from .shell import Shell
@@ -25,7 +25,7 @@ from .session_views import SessionViews
 from .sysmon import SysMon
 from .tray_popup import TrayPopup, install_click_handler
 from .ui import UiThread
-from .updater import AUTO_RETRY, COMPANION_VERSION, Updater
+from .updater import COMPANION_VERSION, Updater
 
 APP_DIR = config.APP_DIR
 LOG_PATH = os.path.join(APP_DIR, "uplink.log")
@@ -33,7 +33,6 @@ MAX_ROWS = 10
 SESSION_PERIOD = 2.0
 OUTBOX_PER_FRAME = 24   # command-output lines flushed to the Flipper per send cycle
 GITHUB_URL = "https://github.com/liullinil/flipper-dedsec"
-UPDATE_TICK = 60       # seconds between automatic update decisions
 
 log = logging.getLogger("uplink")
 
@@ -56,9 +55,9 @@ class Feed:
         self.commands = queue.Queue()
         self.shell = None
         self.updater = Updater()
+        self.auto_firmware = AutoFirmware(enabled=cfg.get("auto_firmware", True))
         self.updater.check_async(force=True)
         self.keep_awake = KeepAwake(enabled=cfg.get("keep_awake", True))
-        self.blackout = None                                 # set by run_tray (needs the UI thread)
         self.worker = threading.Thread(target=self._command_worker, name="cmd-worker", daemon=True)
         self.worker.start()
 
@@ -99,11 +98,12 @@ class Feed:
                     lines.append(f"I|{kind}|{i}|{r.key}|{r.state}|{r.done}|{r.total}|"
                                  f"{r.age(now)}|{r.attn}|{r.name}|{r.detail}")
         self.updater.check_async()
-        lines += self.updater.advert()
-        self.updater.auto_flipper()
-        if self.blackout is not None and self.updater.flipper_supports(1, 5, 0):
-            # apps before 1.5.0 read any line starting with B as "the host is going away"
-            lines.append(self.blackout.frame_line())
+        handoff = self.auto_firmware.handoff_line()
+        if handoff:
+            lines.append(handoff)
+        else:
+            lines += self.updater.advert()
+            self.updater.auto_flipper()
         if self.shell:
             self.shell.poll_timeout()
         return lines
@@ -123,11 +123,11 @@ class Feed:
     def on_link(self, status):
         """Link status from the BLE thread."""
         up = status == "connected"
+        if not up:
+            self.auto_firmware.disconnect()
         # while the key is connected, hold the PC awake and off the lock screen (set on this,
         # the long-lived BLE thread, so the request lives across reconnects and clears when it drops)
         self.keep_awake.set_linked(up)
-        if self.blackout is not None:
-            self.blackout.on_link(status)
 
     # ------------------------------------------------------------------ remote cmd
     def _emit(self, line):
@@ -164,13 +164,6 @@ class Feed:
         """Flipper -> PC line (command requests). Runs on the BLE thread; keep it light."""
         parts = line.split("|")
         tag = parts[0]
-        if tag in ("BO", "BB"):
-            if self.blackout is not None:
-                try:
-                    self.blackout.handle_line(parts)
-                except Exception:
-                    log.exception("bad blackout line %r", line[:80])
-            return
         if tag == "C" and len(parts) >= 3:
             seq = parts[1]
             command = "|".join(parts[2:])
@@ -194,6 +187,7 @@ class Feed:
             self._get_shell().cancel(parts[1])
         elif tag == "V" and len(parts) >= 2:
             self.updater.set_flipper_version(parts[1])
+            self.auto_firmware.report(parts)
         elif tag == "U" and len(parts) >= 2:
             log.info("flipper asked for update %s", parts[1])
             threading.Thread(target=self.updater.request, args=(parts[1],), daemon=True).start()
@@ -214,6 +208,7 @@ class Feed:
                 self._emit(f"X|{seq}|-1")
 
     def shutdown(self):
+        self.auto_firmware.stop()
         self.keep_awake.release()      # never leave the PC pinned awake after we quit
         if self.shell:
             self.shell.stop()
@@ -254,11 +249,15 @@ def run_console(feed):
         print(f"[link] {status} {name}")
 
     link = Link(feed.frame, on_status=on_status, on_rx=feed.handle_rx, urgent_source=feed.urgent)
+    updates = AutomaticUpdates(feed)
+    stopping = threading.Event()
+    feed.updater.on_change = updates.wake.set
     link.start()
     try:
-        while True:
-            time.sleep(1)
+        updates.run(stopping, stopping.set, lambda: False, link)
     except KeyboardInterrupt:
+        pass
+    finally:
         link.stop()
         feed.shutdown()
 
@@ -275,25 +274,18 @@ def ensure_integration():
         log.exception("cannot install the Claude Code hooks")
 
 
-def run_tray(feed, cfg):
+def run_tray(feed):
     import pystray
     from .icon import make_icon
 
     colors = {"connected": "#38e070", "searching": "#f0b400", "paused": "#808080"}
     state = {"status": "starting", "name": ""}
     stopping = threading.Event()
-    companion = {"busy": False, "retry_at": 0.0}
+    updates = AutomaticUpdates(feed)
     ui = UiThread()
     firmware = {"window": None}
     scripts = {"window": None}
     demo = {"window": None}
-
-    def lock_screen(blackout):
-        from .blackout_screen import LockScreen
-        return LockScreen(ui.root, blackout)
-
-    blackout = Blackout(ui, cfg, config.save, screen_factory=lock_screen)
-    feed.blackout = blackout
 
     def status_text(_item=None):
         c = feed.counts()
@@ -315,7 +307,7 @@ def run_tray(feed, cfg):
 
     def quit_app(*_args):
         stopping.set()
-        blackout.shutdown()            # never leave the desktop hidden
+        updates.wake.set()
         link.stop()
         feed.shutdown()
         ui.stop()                      # closes the windows on their own thread
@@ -345,70 +337,9 @@ def run_tray(feed, cfg):
     def open_github(*_args):
         webbrowser.open(GITHUB_URL)
 
-    # ---- Blackout: the lock screen from the tray, the auto toggle and the PIN
-    def ask_pin(then=None):
-        """Open the PIN dialog on the UI thread; ``then(ok)`` afterwards."""
-        def show():
-            from .blackout_screen import PinDialog
-            PinDialog(ui.root, blackout, on_done=then)
-        ui.call(show)
-
-    def blackout_now(*_args):
-        if blackout.pin_set():
-            blackout.lock("tray")
-        else:
-            ask_pin(lambda ok: blackout.lock("tray") if ok else None)
-
-    def toggle_auto(*_args):
-        if blackout.auto_enabled:
-            blackout.set_auto(False)
-        elif blackout.pin_set():
-            blackout.set_auto(True)
-        else:
-            ask_pin(lambda ok: blackout.set_auto(True) if ok else None)
-        icon.update_menu()
-
-    def auto_label(*_args):
-        state = blackout.auto_state()
-        if state == AUTO_ARMED:
-            return "AUTO BLACKOUT: ARMED"
-        if state == AUTO_ARMING:
-            return f"AUTO BLACKOUT: ARMS IN {max(1, -(-blackout.arming_left() // 60))} MIN"
-        return "AUTO BLACKOUT: OFF"
-
-    def blackout_tick():
-        while not stopping.wait(1.0):
-            try:
-                blackout.tick()
-            except Exception:
-                log.exception("blackout tick failed")
-
-    # ---- automatic updates: the companion replaces itself; the Flipper app is pushed by Feed
-    def companion_downloaded(temp_path, error):
-        if error:
-            log.warning("companion update failed: %s", error)
-            companion.update(busy=False, retry_at=time.time() + AUTO_RETRY)
-            return
-        try:
-            apply_companion_update(temp_path, quit_app)
-        except Exception:
-            log.exception("cannot apply the companion update")
-            companion.update(busy=False, retry_at=time.time() + AUTO_RETRY)
-
-    def auto_updates():
-        while not stopping.wait(UPDATE_TICK):
-            updater = feed.updater
-            updater.check_async()
-            window = firmware["window"]
-            if (getattr(sys, "frozen", False) and not companion["busy"] and not updater.busy()
-                    and not (window and window.installing)
-                    and not (scripts["window"] and scripts["window"].sending)
-                    and time.time() >= companion["retry_at"]
-                    and updater.companion_update_available()):
-                companion["busy"] = True
-                log.info("installing companion %s automatically",
-                         updater.latest_companion["tag"])
-                updater.install_companion_async(sys.executable, companion_downloaded)
+    def transfers_busy():
+        window, editor = firmware["window"], scripts["window"]
+        return (window and window.installing) or (editor and editor.sending)
 
     # A small plain menu stays for the case the styled panel cannot hook pystray.
     icon = pystray.Icon(
@@ -418,9 +349,6 @@ def run_tray(feed, cfg):
             pystray.MenuItem("FIRMWARE OTA…", open_firmware),
             pystray.MenuItem("BADUSB SCRIPTS…", open_scripts, default=True),
             pystray.MenuItem("PAIRING DEMO…", open_pairing_demo),
-            pystray.MenuItem("BLACKOUT NOW", blackout_now),
-            pystray.MenuItem(auto_label, toggle_auto, checked=lambda _i: blackout.auto_enabled),
-            pystray.MenuItem("BLACKOUT PIN…", lambda *_a: ask_pin()),
             pystray.MenuItem("PAUSE UPLINK", toggle_pause, checked=lambda _i: link.paused),
             pystray.MenuItem("QUIT", quit_app),
         ))
@@ -432,11 +360,12 @@ def run_tray(feed, cfg):
         flipper = f"v{updater.flipper_version}" if updater.flipper_version else "-"
         lines = [(line, "#7595a0"),
                  (f"COMPANION v{COMPANION_VERSION}   FLIPPER {flipper}", "#4d6b75")]
-        if companion["busy"]:
+        if updates.downloading or updates.ready:
             tag = (updater.latest_companion or {}).get("tag", "")
-            lines.append((f"COMPANION UPDATE {tag}: downloading…", "#f28a32"))
-        if blackout.active:
-            lines.append(("BLACKOUT ACTIVE: the lock screen is up", "#ff2bd6"))
+            phase = "ready to restart" if updates.ready else "downloading…"
+            lines.append((f"COMPANION UPDATE {tag}: {phase}", "#f28a32"))
+        if feed.auto_firmware.status:
+            lines.append((feed.auto_firmware.status, "#f28a32"))
         return {"status": state["status"], "name": state["name"], "lines": lines,
                 "ota": updater.progress()}
 
@@ -445,10 +374,6 @@ def run_tray(feed, cfg):
             {"label": "FIRMWARE OTA…", "action": open_firmware, "style": "accent"},
             {"label": "BADUSB SCRIPTS…", "action": open_scripts},
             {"label": "PAIRING DEMO…", "action": open_pairing_demo},
-            {"label": "BLACKOUT NOW", "action": blackout_now, "style": "accent"},
-            {"label": auto_label(), "action": toggle_auto},
-            {"label": "CHANGE BLACKOUT PIN" if blackout.pin_set() else "SET BLACKOUT PIN",
-             "action": lambda: ask_pin()},
             None,
             {"label": "RESUME UPLINK" if link.paused else "PAUSE UPLINK", "action": toggle_pause},
             {"label": "QUIT", "action": quit_app, "style": "danger"},
@@ -459,12 +384,15 @@ def run_tray(feed, cfg):
         log.info("styled tray panel unavailable, using the plain menu")
 
     def setup(ic):
+        def release_checked():
+            updates.wake.set()
+            ic.update_menu()
+
         ic.visible = True
-        feed.updater.on_change = ic.update_menu
+        feed.updater.on_change = release_checked
         link.start()
-        threading.Thread(target=auto_updates, name="auto-update", daemon=True).start()
-        threading.Thread(target=blackout_tick, name="blackout", daemon=True).start()
-        blackout.on_change = ic.update_menu
+        threading.Thread(target=updates.run, args=(stopping, quit_app, transfers_busy, link),
+                         name="auto-update", daemon=True).start()
 
     icon.run(setup=setup)
 
@@ -511,7 +439,7 @@ def main():
         run_console(feed)
     else:
         ensure_integration()
-        run_tray(feed, cfg)
+        run_tray(feed)
     log.info("DedSec Uplink stopped")
     # Leave without interpreter teardown: daemon threads (BLE, shell, Tk) may still hold
     # objects whose finalizers must not run on this thread (Tcl aborts the process).

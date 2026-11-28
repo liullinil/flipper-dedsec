@@ -71,7 +71,12 @@ bool ota_begin(Ota* ota, const char* tag, uint32_t size, uint32_t crc) {
        size == ota->size && crc == ota->crc_expect && ota->written == 0) {
         return true; // retransmission of a start whose acknowledgement was lost
     }
-    if(ota->state != OtaRequested || strcmp(ota->tag, tag) != 0 ||
+    // Dismissing an error closes its screen, but the previously requested
+    // release must remain eligible for the companion's automatic retry.
+    bool retry = (ota->state == OtaFailed || ota->state == OtaIdle) &&
+                 ota->available && ota->notified;
+    bool requested = ota->state == OtaRequested || retry;
+    if(ota->recovery_needed || !requested || strcmp(ota->tag, tag) != 0 ||
        !ota_newer(tag, UPLINK_VERSION)) {
         return false;
     }
@@ -124,6 +129,39 @@ static int b64_decode(const char* in, uint8_t* out, size_t cap) {
     return (int)n;
 }
 
+/* Read back what the SD card stored. The F7 storage rename operation copies
+ * the source and removes the old destination before the copy is complete. */
+typedef struct {
+    uint64_t size;
+    uint32_t crc;
+} OtaImage;
+
+static bool ota_read_image(Storage* storage, const char* path, OtaImage* image) {
+    File* file = storage_file_alloc(storage);
+    bool ok = storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING);
+    uint8_t block[256];
+    image->size = 0;
+    image->crc = 0;
+    if(ok) {
+        uint64_t expected = storage_file_size(file);
+        size_t count;
+        while((count = storage_file_read(file, block, sizeof(block))) > 0) {
+            image->crc = crc32_calc_buffer(image->crc, block, count);
+            image->size += count;
+        }
+        ok = storage_file_get_error(file) == FSE_OK && expected && image->size == expected;
+    }
+    storage_file_close(file);
+    storage_file_free(file);
+    return ok;
+}
+
+static bool ota_image_matches(Storage* storage, const char* path, const OtaImage* expected) {
+    OtaImage actual;
+    return ota_read_image(storage, path, &actual) &&
+           actual.size == expected->size && actual.crc == expected->crc;
+}
+
 int32_t ota_chunk(Ota* ota, uint32_t offset, const char* b64) {
     if(ota->state != OtaReceiving || !ota->file) return -1;
     if(offset != ota->written) return (int32_t)ota->written; // duplicate or gap: resync
@@ -144,7 +182,10 @@ int32_t ota_chunk(Ota* ota, uint32_t offset, const char* b64) {
 
 bool ota_finish(Ota* ota) {
     if(ota->state != OtaReceiving) return false;
-    storage_file_sync(ota->file);
+    if(!storage_file_sync(ota->file)) {
+        ota_abort(ota, "SD sync failed");
+        return false;
+    }
     ota_close(ota);
     if(ota->written != ota->size) {
         ota_abort(ota, "size mismatch");
@@ -154,12 +195,37 @@ bool ota_finish(Ota* ota) {
         ota_abort(ota, "CRC mismatch");
         return false;
     }
-    // swap: the running copy is already in RAM, so replacing the file is safe
-    storage_common_remove(ota->storage, ota->self_path);
-    if(storage_common_rename(ota->storage, ota->tmp_path, ota->self_path) != FSE_OK) {
-        ota_abort(ota, "rename failed");
+    OtaImage next = {.size = ota->size, .crc = ota->crc_expect};
+    if(!ota_image_matches(ota->storage, ota->tmp_path, &next)) {
+        ota_abort(ota, "SD verify failed");
         return false;
     }
+    char backup[sizeof(ota->self_path) + 5];
+    snprintf(backup, sizeof(backup), "%s.bak", ota->self_path);
+    OtaImage previous;
+    if(!ota_read_image(ota->storage, ota->self_path, &previous)) {
+        ota_abort(ota, "old FAP unreadable");
+        return false;
+    }
+    if(!ota_image_matches(ota->storage, backup, &previous)) {
+        storage_simply_remove(ota->storage, backup);
+        if(storage_common_copy(ota->storage, ota->self_path, backup) != FSE_OK ||
+           !ota_image_matches(ota->storage, backup, &previous)) {
+            ota_abort(ota, "cannot back up FAP");
+            return false;
+        }
+    }
+    if(storage_common_rename(ota->storage, ota->tmp_path, ota->self_path) != FSE_OK ||
+       !ota_image_matches(ota->storage, ota->self_path, &next)) {
+        if(!ota_image_matches(ota->storage, ota->self_path, &previous)) {
+            storage_simply_remove(ota->storage, ota->self_path);
+            storage_common_copy(ota->storage, backup, ota->self_path);
+            ota->recovery_needed = !ota_image_matches(ota->storage, ota->self_path, &previous);
+        }
+        ota_abort(ota, "install failed; see .bak");
+        return false;
+    }
+    storage_simply_remove(ota->storage, backup);
     ota->state = OtaDone;
     FURI_LOG_I(TAG, "updated to %s", ota->tag);
     return true;

@@ -10,7 +10,7 @@ from serial import Serial
 from serial.tools.list_ports import comports
 
 from . import config, files
-from .firmware_rpc import EMPTY, FirmwareRpc, blob, request_frame
+from .firmware_rpc import EMPTY, FirmwareRpc, blob, device_operation, request_frame
 
 
 DEMO_DIR = Path(__file__).with_name("demos")
@@ -87,7 +87,7 @@ class UsbStorageRpc(FirmwareRpc):
         if self.serial.in_waiting:
             self._received(None, self.serial.read(self.serial.in_waiting))
 
-    async def _response(self, kind, allowed=()):
+    async def _next_response(self):
         deadline = time.monotonic() + 25
         while self.responses.empty():
             if time.monotonic() >= deadline:
@@ -95,7 +95,7 @@ class UsbStorageRpc(FirmwareRpc):
             packet = self.serial.read(self.serial.in_waiting or 1)
             if packet:
                 self._received(None, packet)
-        return await super()._response(kind, allowed)
+        return self.responses.get_nowait()
 
     async def move(self, old, new):
         self.command_id += 1
@@ -129,6 +129,15 @@ async def upload_script(rpc, name, data):
 
 
 def send_script(port, name, data):
+    if not device_operation.acquire(blocking=False):
+        raise RuntimeError("An update or file transfer is in progress. Try again shortly.")
+    try:
+        return _send_script(port, name, data)
+    finally:
+        device_operation.release()
+
+
+def _send_script(port, name, data):
     if port not in {device.device for device in usb_devices()}:
         raise ValueError("The selected Flipper is no longer connected.")
     with Serial(port, baudrate=230400, timeout=0.15, write_timeout=4) as serial:

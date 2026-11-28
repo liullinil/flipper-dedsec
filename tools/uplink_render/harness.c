@@ -186,12 +186,6 @@ static void render_all(App* base, int orientation, int font) {
     {
         app->tab_index = 0;
         render(app, "sys_bars");
-        app->blackout_ask = app->tick + 10;
-        render(app, "sys_blackout_ask");
-        app->blackout_ask = 0;
-        app->blackout = 1;
-        render(app, "sys_blackout");
-        app->blackout = 0;
         app->settings.indicators = IndicatorsText;
         render(app, "sys_text");
         app->settings.indicators = IndicatorsBars;

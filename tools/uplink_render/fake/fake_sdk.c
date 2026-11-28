@@ -220,6 +220,18 @@ uint32_t furi_ms_to_ticks(uint32_t ms) {
 void furi_delay_ms(uint32_t ms) {
     (void)ms;
 }
+struct Version;
+const struct Version* furi_hal_version_get_firmware_version(void) { return NULL; }
+const char* version_get_version(const struct Version* version) { (void)version; return "dedsec-1.9.0"; }
+const uint8_t* furi_hal_version_get_ble_mac(void) {
+    static const uint8_t mac[6] = {0};
+    return mac;
+}
+const uint8_t* furi_hal_version_uid(void) {
+    static const uint8_t uid[8] = {0};
+    return uid;
+}
+size_t furi_hal_version_uid_size(void) { return 8; }
 const char* furi_hal_version_get_name_ptr(void) {
     return "Dolphy";
 }

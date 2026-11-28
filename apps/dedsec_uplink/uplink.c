@@ -10,14 +10,10 @@
  *     X|seq|code                               command finished with exit code
  *     W|cwd                                    shell working directory
  *     B                                        host is going away
- *     BO|active|auto                           Blackout: the PC's lock screen is up (1) or not,
- *                                              auto-blackout on link loss 0 off / 1 arming / 2 armed
  *   Flipper -> PC (TX notify char):
  *     C|seq|command                            run this command
  *     K|seq                                    cancel the running command
  *     T|seq|text                               send text to a running command's stdin
- *     BO|1 / BO|0                              Blackout the PC / restore it (SYS tab, OK)
- *     BB                                       the app is closing on purpose (no auto-blackout)
  * state: W working, A needs approval, I your turn, S idle, E error.
  * OTA (N/UB/UD/UE, V/U/UA) is described in uplink_ota.h.
  */
@@ -41,6 +37,8 @@
 #include "uplink_ota.h"
 #include <loader/loader.h>
 #include <furi_hal_rtc.h>
+#include <furi_hal_version.h>
+#include <toolbox/version.h>
 #include <datetime/datetime.h>
 
 #define TAG          "Uplink"
@@ -57,9 +55,6 @@
 
 enum { ViewMain = 0, ViewKeyboard, ViewSettings };
 enum { EvRx = 1, EvTick };
-
-#define BLACKOUT_ASK_TICKS  (3 * 4) // "BLACKOUT PC?" waits this long for a second OK
-#define BLACKOUT_SENT_TICKS (10 * 4) // "sent, waiting for the PC" shown this long at most
 
 typedef enum { KindCodex, KindClaude, KindCount } Kind;
 
@@ -153,14 +148,9 @@ typedef struct {
     bool alert_update;      // the banner is an update offer
     Ota ota;
     uint32_t ver_tick;      // last time we told the PC our version
+    bool firmware_handoff;
     uint32_t restart_at;    // relaunch the freshly installed .fap at this tick
     uint32_t ota_req_tick;
-
-    // Blackout: the PC companion's own lock screen, driven from the SYS tab
-    uint8_t blackout; // the PC says its lock screen is up
-    uint8_t blackout_auto; // the PC: 0 off, 1 arming (first minutes after start), 2 armed
-    uint32_t blackout_ask; // OK pressed once on SYS: a second OK until this tick confirms
-    uint32_t blackout_sent; // BO|1 or BO|0 sent at this tick, waiting for the PC (0 = none)
 
     volatile bool closing; // no new callbacks after the dispatcher stops
     volatile bool rx_posted;
@@ -775,16 +765,17 @@ static void parse_line(App* app, char* line) {
             }
         }
         break;
-    case 'B':
-        if(f[0][1] == 'O') {
-            if(n >= 3) {
-                app->blackout = atoi(f[1]) != 0;
-                app->blackout_auto = (uint8_t)atoi(f[2]);
-                app->blackout_sent = 0;
-            }
-        } else {
-            app->host_closed = true;
+    case 'F':
+        // A paired companion is ready to stage a newer complete firmware package.
+        // Closing normally restores the stock RPC profile, also on the USB path.
+        if(n == 2 && strcmp(f[0], "FW_HOME") == 0 && app->current_view == ViewMain &&
+           !app->cmd.running && app->ota.state == OtaIdle &&
+           ota_newer(f[1], version_get_version(furi_hal_version_get_firmware_version()))) {
+            app->firmware_handoff = true;
         }
+        break;
+    case 'B':
+        if(n == 1 && strcmp(f[0], "B") == 0) app->host_closed = true;
         break;
     default:
         break;
@@ -837,7 +828,17 @@ static void uplink_send(App* app, const char* line) {
 }
 
 static void send_version(App* app) {
-    uplink_send(app, "V|" UPLINK_VERSION);
+    const uint8_t* mac = furi_hal_version_get_ble_mac();
+    const uint8_t* uid = furi_hal_version_uid();
+    char identity[17] = {0};
+    for(size_t i = 0; i < MIN(8U, furi_hal_version_uid_size()); ++i) {
+        snprintf(&identity[2 * i], 3, "%02X", uid[i]);
+    }
+    char version[112];
+    snprintf(version, sizeof(version), "V|%s|%s|%s|%02X:%02X:%02X:%02X:%02X:%02X",
+             UPLINK_VERSION, version_get_version(furi_hal_version_get_firmware_version()),
+             identity, mac[5], mac[4], mac[3], mac[2], mac[1], mac[0]);
+    uplink_send(app, version);
     app->ver_tick = app->tick;
 }
 
@@ -1461,57 +1462,6 @@ static void draw_offline(Canvas* c, App* app) {
     canvas_draw_box(c, 3 + x, H - 5, 10, 3);
 }
 
-/* Blackout over the SYS tab: the question, the wait for the PC, or the dark state. The
- * panel grows with the text size like the alert banner. */
-static void draw_blackout(Canvas* c, App* app) {
-    int W = canvas_width(c), H = canvas_height(c);
-    bool n = narrow(c);
-    const TextFont* tf = text_font(app);
-    const char* title;
-    // every text in a few lengths: the longest that fits the panel is drawn
-    const char* l1[3];
-    const char* l2[3];
-    const char* l3[3] = {"", "", ""};
-    if(app->blackout) {
-        title = n ? "BLACKOUT" : ">> BLACKOUT <<";
-        if(app->blackout_sent) {
-            l1[0] = l1[1] = l1[2] = "restoring...";
-            l2[0] = l2[1] = l2[2] = "";
-        } else {
-            l1[0] = "the PC is dark", l1[1] = "PC is dark", l1[2] = "dark";
-            l2[0] = "OK: restore", l2[1] = "OK: wake", l2[2] = "OK";
-        }
-    } else if(app->blackout_sent) {
-        title = "BLACKOUT";
-        l1[0] = l1[1] = l1[2] = "sent...";
-        l2[0] = "waiting for the PC", l2[1] = "waiting for PC", l2[2] = "wait";
-    } else if(app->blackout_ask) {
-        title = n ? "BLACKOUT?" : "BLACKOUT THE PC?";
-        if(n) {
-            l1[0] = "lock, mute,", l1[1] = "lock+mute", l1[2] = "lock";
-            l3[0] = "hide all", l3[1] = "hide", l3[2] = "hide";
-        } else {
-            l1[0] = "lock screen, mute, hide all", l1[1] = "lock, mute, hide all", l1[2] = "lock+mute+hide";
-        }
-        l2[0] = "OK: yes   Back: no", l2[1] = "OK: yes  Back: no", l2[2] = "OK: yes";
-    } else {
-        return;
-    }
-    int lines = 1 + (l2[0][0] ? 1 : 0) + (l3[0][0] ? 1 : 0);
-    int px = n ? 2 : 6, pw = W - 2 * px;
-    int ph = 15 + lines * (tf->line + 1) + 4;
-    int py = n ? (H - ph) / 2 : 12 + (H - 12 - ph) / 2;
-    int y = draw_panel(c, px, py, pw, ph, title);
-    font_text(c, app);
-    canvas_draw_str_aligned(c, W / 2, y + 1, AlignCenter, AlignTop, first_fit(c, pw - 4, l1, 3));
-    y += tf->line + 1;
-    if(l3[0][0]) {
-        canvas_draw_str_aligned(c, W / 2, y + 1, AlignCenter, AlignTop, first_fit(c, pw - 4, l3, 3));
-        y += tf->line + 1;
-    }
-    if(l2[0][0]) canvas_draw_str_aligned(c, W / 2, y + 1, AlignCenter, AlignTop, first_fit(c, pw - 4, l2, 3));
-}
-
 static void main_draw(Canvas* c, void* model) {
     MainModel* m = model;
     App* app = m->app;
@@ -1523,10 +1473,9 @@ static void main_draw(Canvas* c, void* model) {
     draw_header(c, app);
     if(offline)
         draw_offline(c, app);
-    else if(screen == ScreenSys) {
+    else if(screen == ScreenSys)
         draw_sys(c, app);
-        draw_blackout(c, app);
-    } else if(screen == ScreenCmd)
+    else if(screen == ScreenCmd)
         draw_cmd(c, app);
     else if(app->detail)
         draw_detail(c, app, screen_kind(screen));
@@ -1669,18 +1618,7 @@ static bool main_input(InputEvent* in, void* context) {
         }
         break;
     case InputKeyOk:
-        if(screen == ScreenSys && app->link) {
-            if(app->blackout) {
-                uplink_send(app, "BO|0"); // the Flipper is the key: restore without a PIN
-                app->blackout_sent = app->tick;
-            } else if(app->blackout_ask) {
-                uplink_send(app, "BO|1");
-                app->blackout_ask = 0;
-                app->blackout_sent = app->tick;
-            } else {
-                app->blackout_ask = app->tick + BLACKOUT_ASK_TICKS;
-            }
-        } else if(screen == ScreenCmd) {
+        if(screen == ScreenCmd) {
             app->cmd.unseen = false;
             furi_mutex_release(app->mutex);
             open_keyboard(app);
@@ -1701,9 +1639,7 @@ static bool main_input(InputEvent* in, void* context) {
         }
         break;
     case InputKeyBack:
-        if(app->blackout_ask) {
-            app->blackout_ask = 0;
-        } else if(app->detail) {
+        if(app->detail) {
             if(screen == ScreenCodex || screen == ScreenClaude) {
                 List* l = &app->lists[screen_kind(screen)];
                 int raw = visible_raw_index(app, screen_kind(screen), l->cursor);
@@ -1939,6 +1875,10 @@ static bool custom_event(void* context, uint32_t event) {
     if(event == EvRx) {
         app->rx_posted = false;
         drain_rx(app);
+        if(app->firmware_handoff) {
+            view_dispatcher_stop(app->views);
+            return true;
+        }
     } else if(event == EvTick) {
         furi_mutex_acquire(app->mutex, FuriWaitForever);
         app->tick++;
@@ -1955,9 +1895,6 @@ static bool custom_event(void* context, uint32_t event) {
             restart = true;
         }
         if(app->link && app->tick - app->last_rx_tick > LINK_TICKS) app->link = false;
-        if(app->blackout_ask && app->tick > app->blackout_ask) app->blackout_ask = 0;
-        if(app->blackout_sent && app->tick - app->blackout_sent > BLACKOUT_SENT_TICKS)
-            app->blackout_sent = 0;
         furi_mutex_release(app->mutex);
     }
     if(restart) {
@@ -2043,10 +1980,6 @@ int32_t uplink_app(void* p) {
     furi_timer_free(app->timer);
     app->closing = true;
     bt_set_status_changed_callback(app->bt, NULL, NULL);
-    if(app->link) {
-        uplink_send(app, "BB"); // leaving on purpose: the PC must not blackout for this
-        furi_delay_ms(150);
-    }
     bt_disconnect(app->bt);
     furi_delay_ms(200);
     bt_keys_storage_set_default_path(app->bt);

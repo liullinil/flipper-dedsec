@@ -58,20 +58,23 @@ def _quote(value):
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def update_script(temp_path, target, pids, log_path):
+def update_script(temp_path, target, pids, log_path, console=False):
     """The PowerShell helper that swaps the exe once we are gone and starts the new version.
 
     A one-file exe runs as two processes (bootloader parent + Python child) and the parent keeps
-    the exe open, so the helper waits for both, retries the swap until the file is free, starts the
-    new version, checks that it stays up (else starts it once more through Explorer, which runs it
-    with Explorer's own environment), notes each step in update.log and removes itself.  A note
-    that cannot be written never stops it, and a failure anywhere still tries to start the target
-    through Explorer: the companion must come back no matter what."""
+    the exe open. The helper waits for both, retries the swap until the file is free
+    and keeps the previous executable until the new one survives startup. A failure
+    restores the previous executable and starts it through Explorer's environment."""
     name = os.path.splitext(os.path.basename(target))[0]
     workdir = os.path.dirname(target) or "."
+    launch_options = " -ArgumentList '--console'" if console else ""
+    explorer_args = " + ' --console'" if console else ""
     return "\r\n".join([
         "$ErrorActionPreference = 'Stop'",
         "$log = %s" % _quote(log_path),
+        "$target = %s" % _quote(target),
+        "$download = %s" % _quote(temp_path),
+        "$backup = $download + '.previous'",
         # a note that cannot be written (the log open elsewhere, a locked folder) must never stop
         # the swap or the restart: on 2026-10-07 a tail -F on update.log did exactly that
         "function Note($text) {",
@@ -88,23 +91,29 @@ def update_script(temp_path, target, pids, log_path):
         "  }",
         "  $ok = $false",
         "  for ($i = 0; $i -lt 40 -and -not $ok; $i++) {",
-        "    try { Move-Item -LiteralPath %s -Destination %s -Force; $ok = $true }" % (
-            _quote(temp_path), _quote(target)),
+        "    try { [IO.File]::Replace($download, $target, $backup, $true); $ok = $true }",
         "    catch { Start-Sleep -Milliseconds 500 }",
         "  }",
-        "  if ($ok) { Note 'new version in place' } else { Note 'could not replace the exe' }",
-        "  $new = Start-Process -FilePath %s -WorkingDirectory %s -PassThru" % (
-            _quote(target), _quote(workdir)),
+        "  if (-not $ok) { throw 'could not replace the exe' }",
+        "  Note 'new version in place'",
+        "  $new = Start-Process -FilePath $target -WorkingDirectory %s -PassThru%s" %
+        (_quote(workdir), launch_options),
         "  Start-Sleep -Seconds 20",
-        "  if ($new.HasExited) {",
-        "    Note ('the new version stopped with code ' + $new.ExitCode + ', starting it from Explorer')",
-        "    Start-Process -FilePath 'explorer.exe' -ArgumentList ('\"' + %s + '\"')" % _quote(target),
-        "  } else {",
-        "    Note ('restarted, pid ' + $new.Id)",
-        "  }",
+        "  if ($new.HasExited) { throw ('new version exited: ' + $new.ExitCode) }",
+        "  Note ('restarted, pid ' + $new.Id)",
+        "  Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue",
         "} catch {",
         "  Note ('failed: ' + $_)",
-        "  try { Start-Process -FilePath 'explorer.exe' -ArgumentList ('\"' + %s + '\"') } catch {}" % _quote(target),
+        "  if ($ok -and [IO.File]::Exists($backup)) {",
+        "    try {",
+        "      [IO.File]::Replace($backup, $target, $download, $true)",
+        "      Note 'restored previous version'",
+        "      [IO.File]::WriteAllText($target + '.failed-update', (Get-FileHash -LiteralPath $download).Hash)",
+        "    }",
+        "    catch { Note ('could not restore previous version: ' + $_) }",
+        "  }",
+        "  try { Start-Process -FilePath 'explorer.exe' -ArgumentList ('\"' + $target + '\"'%s) } catch {}" %
+        explorer_args,
         "}",
         "try { Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force } catch {}",
     ])
@@ -118,7 +127,7 @@ def apply_companion_update(temp_path, quit_app, target=None):
     target = target or sys.executable
     script = os.path.join(tempfile.gettempdir(), "DedSecUplink-apply-update.ps1")
     body = update_script(temp_path, target, (os.getpid(), os.getppid()),
-                         os.path.join(config.APP_DIR, "update.log"))
+                         os.path.join(config.APP_DIR, "update.log"), console="--console" in sys.argv)
     with open(script, "w", encoding="utf-8-sig") as fh:
         fh.write(body)
     subprocess.Popen(

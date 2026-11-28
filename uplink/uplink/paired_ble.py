@@ -4,7 +4,7 @@ import sys
 from bleak import BleakScanner
 
 
-async def paired_devices(match, timeout=5):
+async def authenticated_bond(address):
     if sys.version_info >= (3, 12):
         from winrt.windows.devices.bluetooth import BluetoothLEDevice
         from winrt.windows.devices.enumeration import DevicePairingProtectionLevel
@@ -12,22 +12,25 @@ async def paired_devices(match, timeout=5):
         from bleak_winrt.windows.devices.bluetooth import BluetoothLEDevice
         from bleak_winrt.windows.devices.enumeration import DevicePairingProtectionLevel
 
+    native = await BluetoothLEDevice.from_bluetooth_address_async(int(address.replace(":", ""), 16))
+    if native is None:
+        return False
+    try:
+        pairing = native.device_information.pairing
+        return bool(pairing.is_paired and pairing.protection_level ==
+                    DevicePairingProtectionLevel.ENCRYPTION_AND_AUTHENTICATION)
+    finally:
+        native.close()
+
+
+async def paired_devices(match, timeout=5):
     found = await BleakScanner.discover(timeout=timeout, return_adv=True)
     devices = []
     for device, advert in found.values():
         if not match(device, advert):
             continue
-        native = await BluetoothLEDevice.from_bluetooth_address_async(
-            int(device.address.replace(":", ""), 16))
-        if native is None:
-            continue
-        try:
-            pairing = native.device_information.pairing
-            if (pairing.is_paired and pairing.protection_level ==
-                    DevicePairingProtectionLevel.ENCRYPTION_AND_AUTHENTICATION):
-                devices.append(device)
-        finally:
-            native.close()
+        if await authenticated_bond(device.address):
+            devices.append(device)
     return devices
 
 

@@ -54,8 +54,6 @@ def main():
         [f"{screen}_h_{size}" for screen in ("sys_bars", "cdx_list", "cmd")
          for size in ("micro", "small", "normal", "large")],
         os.path.join(DOCS, "uplink_fonts.png"), 4)
-    sheet(["sys_blackout_ask_h_normal", "sys_blackout_h_normal"],
-          os.path.join(DOCS, "uplink_blackout.png"), 2)
 
 
 if __name__ == "__main__":

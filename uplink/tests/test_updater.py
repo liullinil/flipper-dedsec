@@ -1,11 +1,15 @@
 """Flipper app updates: automatic push, pacing for old apps, giving up on a dead transfer."""
 import base64
 import hashlib
+import io
+import json
 import ssl
+from types import SimpleNamespace
 
 import pytest
 
 from uplink import updater as up
+from uplink import auto_updates
 
 
 class Clock:
@@ -14,6 +18,37 @@ class Clock:
 
     def __call__(self):
         return self.now
+
+
+def test_release_discovery_retries_after_offline_start_and_refreshes_all_assets(monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(up.time, "monotonic", clock)
+    tag = "v20.0.0"
+    names = (up.ASSET, up.COMPANION_ASSET, "dedsec-f7-20.0.0.tgz")
+    assets = [{"name": n, "size": 1, "digest": "sha256:" + "a"*64,
+               "browser_download_url": f"https://github.com/{up.REPO}/releases/download/{tag}/{n}"}
+              for n in names]
+    attempts = []
+    def connect(req, timeout):
+        attempts.append(req.full_url)
+        if len(attempts) == 1:
+            raise OSError("offline")
+        return io.BytesIO(json.dumps({"tag_name": tag, "assets": assets}).encode())
+    monkeypatch.setattr(up, "open_release_url", connect)
+    monkeypatch.setattr(up.threading, "Thread",
+                        lambda target, **_kw: type("T", (), {"start": lambda _: target()})())
+    manager = up.Updater()
+    manager.check_async()
+    manager.check_async()
+    assert len(attempts) == 1 and manager.latest_firmware is None
+    clock.now += up.CHECK_RETRY
+    manager.check_async()
+    assert len(attempts) == 2
+    assert all(a["tag"] == tag for a in (manager.latest, manager.latest_companion, manager.latest_firmware))
+    assert manager.companion_update_available()
+    clock.now += up.CHECK_EVERY - 1
+    manager.check_async()
+    assert len(attempts) == 2
 
 
 @pytest.fixture
@@ -33,6 +68,56 @@ def make(version, data=b"x" * 2000):
 
 def chunks(lines):
     return [line for line in lines if line.startswith("UD|")]
+
+
+def test_automatic_exe_has_priority_and_waits_for_device_transfers(monkeypatch):
+    feed = SimpleNamespace(updater=up.Updater(), auto_firmware=SimpleNamespace(busy=False))
+    u = feed.updater
+    u.latest_companion = {"tag": "v21.0.0"}
+    u.latest_firmware = {"tag": "v21.0.0"}
+    monkeypatch.setattr(auto_updates.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(u, "check_async", lambda: None)
+    calls = []
+    feed.auto_firmware.tick = lambda asset, paused: calls.append(("firmware", asset, paused))
+    def download(target, callback):
+        calls.append(("download", target))
+        callback("verified.exe", None)
+    monkeypatch.setattr(u, "install_companion_async", download)
+    monkeypatch.setattr(auto_updates, "apply_companion_update",
+                        lambda path, quit_app: (calls.append(("apply", path)), quit_app()))
+    loop = auto_updates.AutomaticUpdates(feed)
+    quit_app = lambda: calls.append(("quit",))
+    loop.tick(quit_app, True, False)
+    assert calls == []
+    loop.tick(quit_app, False, False)
+    assert calls == [("download", auto_updates.sys.executable)]
+    # A manual firmware install can start while the EXE is downloading.
+    with auto_updates.device_operation:
+        loop.tick(quit_app, False, False)
+    assert len(calls) == 1
+    loop.tick(quit_app, False, False)
+    assert calls[-2:] == [("apply", "verified.exe"), ("quit",)]
+    loop = auto_updates.AutomaticUpdates(feed)    # the new companion starts
+    monkeypatch.setattr(up, "COMPANION_VERSION", "21.0.0")
+    loop.tick(quit_app, False, False)
+    assert calls[-1] == ("firmware", u.latest_firmware, False)
+
+
+def test_rolled_back_exe_waits_before_retrying_the_same_release(tmp_path, monkeypatch):
+    u = up.Updater()
+    u.latest_companion = {"tag": "v21.0.0", "sha256": "a" * 64}
+    target = str(tmp_path / "companion.exe")
+    (tmp_path / "companion.exe.failed-update").write_text("A" * 64, encoding="ascii")
+    monkeypatch.setattr(up.threading, "Thread",
+                        lambda target, **_kw: type("T", (), {"start": lambda _: target()})())
+    monkeypatch.setattr(up, "download_asset", lambda _: pytest.fail("download despite recent rollback"))
+    results = []
+    u.install_companion_async(target, lambda path, error: results.append((path,error)))
+    assert results[0][0] is None and "cooldown" in results[0][1]
+    monkeypatch.setattr(up, "download_asset", lambda _: b"new version")
+    u.latest_companion["sha256"] = "b" * 64    # fixed upstream artifact can install immediately
+    u.install_companion_async(target, lambda path, error: results.append((path,error)))
+    assert results[-1] == (target + ".new", None)
 
 
 def test_release_https_checks_certificate_and_hostname(monkeypatch):
