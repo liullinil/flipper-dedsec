@@ -3,7 +3,7 @@
 #include <furi.h>
 #include <furi_ble/profile_interface.h>
 
-/* Custom BLE profile: one GATT service, open (no pairing).
+/* Custom BLE profile: one GATT service with PIN-authenticated bonding.
  *   RX (write)  - PC -> Flipper: telemetry and command output, newline-terminated text.
  *   TX (notify) - Flipper -> PC: command requests the PC companion runs, newline-terminated.
  */

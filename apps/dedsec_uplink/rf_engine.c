@@ -87,9 +87,10 @@
 #define RF_FREQ_315          0U
 #define RF_FREQ_433          1U
 #define RF_FREQ_868          2U
+#define RF_FREQ_915          3U
 #define RF_FREQ_NONE         0xFFU
 
-static const uint32_t rf_frequencies[] = {315000000UL, 433920000UL, 868350000UL};
+static const uint32_t rf_frequencies[] = {315000000UL, 433920000UL, 868350000UL, 915000000UL};
 #define RF_FREQ_COUNT (sizeof(rf_frequencies) / sizeof(rf_frequencies[0]))
 
 typedef enum {
@@ -406,6 +407,8 @@ static bool rf_band_allows(uint8_t band, uint8_t index) {
         return index == RF_FREQ_315;
     case RfBand868:
         return index == RF_FREQ_868;
+    case RfBand915:
+        return index == RF_FREQ_915;
     default:
         return true;
     }
@@ -445,7 +448,7 @@ static bool rf_pick_index(RfEngine* engine, bool keep, uint8_t* index) {
             return true;
         }
     }
-    static const uint8_t order[] = {RF_FREQ_433, RF_FREQ_315, RF_FREQ_868};
+    static const uint8_t order[] = {RF_FREQ_433, RF_FREQ_315, RF_FREQ_868, RF_FREQ_915};
     for(size_t i = 0; i < sizeof(order); i++) {
         if(rf_band_allows(band, order[i]) && rf_frequency_usable(order[i])) {
             *index = order[i];

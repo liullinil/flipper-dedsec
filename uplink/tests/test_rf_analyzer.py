@@ -251,7 +251,8 @@ def test_verdict_tells_noise_from_signals_in_plain_words():
                   monotonic_ms=4, source_type="nfc", nfc_field_duration_ms=900)
     assert signal_verdict(nfc)[0] == "nfc"
     assert activity_lanes([nfc, _noise(5)]) == ["315", "433", "868", "NFC"]
-    assert activity_lanes([_signal(6, freq=915000000)]) == ["315", "433", "868", "OTHER"]
+    assert activity_lanes([_signal(6, freq=915000000)]) == ["315", "433", "868", "915"]
+    assert activity_lanes([_signal(6, freq=390000000)]) == ["315", "433", "868", "OTHER"]
 
 
 def test_summary_and_groups_count_only_real_signals():

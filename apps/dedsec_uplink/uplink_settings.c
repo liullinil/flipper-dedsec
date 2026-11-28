@@ -79,7 +79,7 @@ void uplink_settings_load(UplinkSettings* s) {
         RD("Font", font, 3);
         RD("Orientation", orientation, 1);
         RD("AutoUpdate", auto_update, 1);
-        RD("RfBand", rf_band, 3);
+        RD("RfBand", rf_band, 4);
         RDI("RfRssi", rf_rssi, -110, -30);
         RDI("RfDwell", rf_dwell_ms, 50, 10000);
         RDI("RfCapture", rf_capture_ms, 200, 2000);

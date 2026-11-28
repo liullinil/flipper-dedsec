@@ -12,7 +12,7 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_NAME = "DedSecUplink"
 
 DEFAULTS = {
-    "cmd_enabled": True,     # allow the Flipper to run shell commands on this PC
+    "cmd_enabled": False,    # opt in to commands from the paired Flipper
     "shell": "cmd",          # "cmd" or "powershell"
     "keep_awake": True,      # keep the PC awake and unlocked while the Flipper (the key) is connected
     "blackout_auto": False,  # Blackout the PC by itself when the Flipper's link is lost

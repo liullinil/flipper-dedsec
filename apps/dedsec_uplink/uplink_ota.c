@@ -67,6 +67,14 @@ bool ota_newer(const char* tag, const char* mine) {
 }
 
 bool ota_begin(Ota* ota, const char* tag, uint32_t size, uint32_t crc) {
+    if(ota->state == OtaReceiving && strcmp(ota->tag, tag) == 0 &&
+       size == ota->size && crc == ota->crc_expect && ota->written == 0) {
+        return true; // retransmission of a start whose acknowledgement was lost
+    }
+    if(ota->state != OtaRequested || strcmp(ota->tag, tag) != 0 ||
+       !ota_newer(tag, UPLINK_VERSION)) {
+        return false;
+    }
     ota_close(ota);
     if(size == 0 || size > 512 * 1024) {
         ota_abort(ota, "bad size");

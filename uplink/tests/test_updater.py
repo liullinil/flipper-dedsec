@@ -1,5 +1,6 @@
 """Flipper app updates: automatic push, pacing for old apps, giving up on a dead transfer."""
 import base64
+import hashlib
 
 import pytest
 
@@ -23,7 +24,8 @@ def clock(monkeypatch):
 
 def make(version, data=b"x" * 2000):
     u = up.Updater()
-    u.latest = {"tag": "v1.2.1", "url": "https://example.invalid/dedsec_uplink.fap", "size": len(data)}
+    u.latest = {"tag": "v1.2.1", "url": "https://example.invalid/dedsec_uplink.fap",
+                "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     u.set_flipper_version(version)
     return u, data
 
@@ -128,7 +130,7 @@ def test_one_download_at_a_time(clock, monkeypatch):
         def __exit__(self, *a):
             return False
 
-        def read(self):
+        def read(self, size):
             return data
 
     monkeypatch.setattr(up.urllib.request, "urlopen", lambda *a, **k: Response())

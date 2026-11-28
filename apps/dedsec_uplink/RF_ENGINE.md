@@ -47,7 +47,7 @@ touched again after release, and acquire/release happen on the same thread. NFC 
 `acquire` → `low_power_mode_stop` → `field_detect_start`, polls `field_is_present()` every
 10 ms and undoes it in reverse order. A busy NFC HAL is retried once per second.
 
-Frequencies: 315.000, 433.920 and 868.350 MHz. `band` limits Scout hopping and the Capture
+Frequencies: 315.000, 433.920, 868.350 and 915.000 MHz. `band` limits Scout hopping and the Capture
 frequency. Scout hops every `dwell_ms` while no burst is open. Capture uses the frequency of the
 last event if the band allows it, otherwise 433.92 MHz first. Follow uses the frequency of its
 profile and ignores `band`.

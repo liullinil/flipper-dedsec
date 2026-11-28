@@ -1,0 +1,67 @@
+diff --git a/applications/services/desktop/animations/animation_manager.c b/applications/services/desktop/animations/animation_manager.c
+index 858efb9..8b4145a 100644
+--- a/applications/services/desktop/animations/animation_manager.c
++++ b/applications/services/desktop/animations/animation_manager.c
+@@ -14,7 +14,7 @@
+
+ #define TAG "AnimationManager"
+
+-#define HARDCODED_ANIMATION_NAME   "L1_Tv_128x47"
++#define HARDCODED_ANIMATION_NAME   "WD_Operator_128x64"
+ #define NO_SD_ANIMATION_NAME       "L1_NoSd_128x49"
+ #define BAD_BATTERY_ANIMATION_NAME "L1_BadBattery_128x47"
+
+diff --git a/applications/services/desktop/desktop_settings.c b/applications/services/desktop/desktop_settings.c
+index f66fded..2c90aee 100644
+--- a/applications/services/desktop/desktop_settings.c
++++ b/applications/services/desktop/desktop_settings.c
+@@ -59,6 +59,16 @@ void desktop_settings_load(DesktopSettings* settings) {
+     if(!success) {
+         FURI_LOG_W(TAG, "Failed to load file, using defaults");
+         memset(settings, 0, sizeof(DesktopSettings));
++        static const char* const quick_apps[FavoriteAppNumber] = {
++            [FavoriteAppLeftShort] = "/ext/apps/Bluetooth/dedsec_uplink.fap",
++            [FavoriteAppLeftLong] = "NFC",
++            [FavoriteAppRightShort] = "Infrared",
++            [FavoriteAppRightLong] = "/ext/apps/NFC/nfc_eink.fap",
++        };
++        for(size_t i = 0; i < COUNT_OF(quick_apps); i++) {
++            FavoriteApp* favorite = &settings->favorite_apps[i];
++            strlcpy(favorite->name_or_path, quick_apps[i], sizeof(favorite->name_or_path));
++        }
+         desktop_settings_save(settings);
+     }
+ }
+diff --git a/applications/services/gui/modules/menu.c b/applications/services/gui/modules/menu.c
+index 5e9452b..82aa6cd 100644
+--- a/applications/services/gui/modules/menu.c
++++ b/applications/services/gui/modules/menu.c
+@@ -58,8 +58,13 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
+         item = MenuItemArray_get(model->items, shift_position);
+         canvas_draw_icon_animation(canvas, 4, 47, item->icon);
+         canvas_draw_str(canvas, 22, 58, item->label);
+-        // Frame and scrollbar
+-        elements_frame(canvas, 0, 21, 128 - 5, 21);
++        // Reverse the selected row. Two stencil cuts mark its trailing edge.
++        canvas_set_color(canvas, ColorXOR);
++        canvas_draw_box(canvas, 0, 21, 122, 21);
++        canvas_set_color(canvas, ColorWhite);
++        canvas_draw_line(canvas, 117, 25, 121, 21);
++        canvas_draw_line(canvas, 117, 28, 121, 24);
++        canvas_set_color(canvas, ColorBlack);
+         elements_scrollbar(canvas, position, items_count);
+     } else {
+         canvas_draw_str(canvas, 2, 32, "Empty");
+diff --git a/assets/dolphin/internal/manifest.txt b/assets/dolphin/internal/manifest.txt
+index 8ae579d..53b7be9 100644
+--- a/assets/dolphin/internal/manifest.txt
++++ b/assets/dolphin/internal/manifest.txt
+@@ -2,7 +2,7 @@ Filetype: Flipper Animation Manifest
+ Version: 1
+
+ # Animation 1
+-Name: L1_Tv_128x47
++Name: WD_Operator_128x64
+ Min butthurt: 0
+ Max butthurt: 14
+ Min level: 1

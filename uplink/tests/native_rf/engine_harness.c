@@ -26,6 +26,7 @@
 #define F315        315000000U
 #define F433        433920000U
 #define F868        868350000U
+#define F915        915000000U
 #define DAY0        1791244800U /* 2026-10-06 00:00:00 as an epoch */
 
 typedef struct {
@@ -164,7 +165,7 @@ static void scenario_hopping(void) {
     finish();
     const WorldTune* tunes = NULL;
     uint32_t count = world_tunes(&tunes);
-    static const uint32_t cycle[] = {F433, F868, F315, F433, F868};
+    static const uint32_t cycle[] = {F433, F868, F915, F315, F433};
     CHECK(count == 5);
     for(uint32_t i = 0; i < count; i++) {
         CHECK(tunes[i].frequency == cycle[i]);

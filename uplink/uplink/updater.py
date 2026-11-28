@@ -11,6 +11,7 @@ version (V|x.y.z) we advertise it (N|tag|size); when the Flipper asks (U|tag) we
 Lost chunks are re-sent (go-back-N) after a short silence; a long stall aborts the transfer.
 """
 import base64
+import hashlib
 import json
 import logging
 import re
@@ -22,7 +23,7 @@ import zlib
 REPO = "liullinil/flipper-dedsec"
 ASSET = "dedsec_uplink.fap"
 COMPANION_ASSET = "DedSecUplink.exe"
-COMPANION_VERSION = "1.5.3"
+COMPANION_VERSION = "1.6.0"
 CHECK_EVERY = 30 * 60      # seconds between release checks
 CHUNK = 192                # raw bytes per chunk (256 base64 chars, fits the Flipper's line buffer)
 WINDOW = 4                 # chunks in flight for apps from 1.2.0 on
@@ -37,6 +38,31 @@ log = logging.getLogger("uplink.update")
 def parse_version(text):
     nums = [int(x) for x in re.findall(r"\d+", text or "")[:3]]
     return tuple(nums + [0] * (3 - len(nums)))
+
+
+def release_asset(repo, release, name, max_size):
+    tag = release["tag_name"]
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        raise ValueError("Unexpected release tag")
+    asset = next((a for a in release["assets"] if a.get("name") == name), None)
+    if not asset:
+        return None
+    url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
+    digest = asset.get("digest") or ""
+    if (asset.get("browser_download_url") != url or
+            not re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest) or
+            not 0 < asset["size"] <= max_size):
+        raise ValueError(f"Invalid GitHub release metadata for {name}")
+    return {"tag": tag, "url": url, "size": asset["size"], "sha256": digest[7:].lower()}
+
+
+def download_asset(asset):
+    req = urllib.request.Request(asset["url"], headers={"User-Agent": "dedsec-uplink"})
+    with urllib.request.urlopen(req, timeout=120) as response:
+        data = response.read(asset["size"] + 1)
+    if len(data) != asset["size"] or hashlib.sha256(data).hexdigest() != asset["sha256"]:
+        raise ValueError("Release asset size or SHA-256 mismatch")
+    return data
 
 
 class Updater:
@@ -78,19 +104,10 @@ class Updater:
                 headers={"User-Agent": "dedsec-uplink", "Accept": "application/vnd.github+json"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 rel = json.load(resp)
-            assets = {a.get("name"): a for a in rel.get("assets", [])}
-            asset = assets.get(ASSET)
-            companion = assets.get(COMPANION_ASSET)
-            if asset:
-                with self.lock:
-                    self.latest = {"tag": rel["tag_name"], "url": asset["browser_download_url"],
-                                   "size": asset["size"]}
-                log.info("latest release %s (%d bytes)", rel["tag_name"], asset["size"])
-            if companion:
-                with self.lock:
-                    self.latest_companion = {
-                        "tag": rel["tag_name"], "url": companion["browser_download_url"],
-                        "size": companion["size"]}
+            asset = release_asset(self.repo, rel, ASSET, 512 * 1024)
+            companion = release_asset(self.repo, rel, COMPANION_ASSET, 128 * 1024 * 1024)
+            with self.lock:
+                self.latest, self.latest_companion = asset, companion
         except Exception as exc:
             log.warning("release check failed: %s", exc)
         finally:
@@ -176,11 +193,7 @@ class Updater:
         def worker():
             temp_path = target_path + ".new"
             try:
-                req = urllib.request.Request(latest["url"], headers={"User-Agent": "dedsec-uplink"})
-                with urllib.request.urlopen(req, timeout=120) as resp:
-                    data = resp.read()
-                if len(data) != latest["size"]:
-                    raise ValueError(f"download size {len(data)} != {latest['size']}")
+                data = download_asset(latest)
                 with open(temp_path, "wb") as fh:
                     fh.write(data)
                 callback(temp_path, None)
@@ -200,18 +213,13 @@ class Updater:
                 return
             self.requesting = True
         try:
-            if not latest:
-                log.warning("update requested but no release known")
+            if not latest or tag != latest["tag"] or not self.flipper_update_available():
+                log.warning("no matching Flipper update for %s", tag)
                 return
             try:
-                req = urllib.request.Request(latest["url"], headers={"User-Agent": "dedsec-uplink"})
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    data = resp.read()
+                data = download_asset(latest)
             except Exception as exc:
                 log.warning("download failed: %s", exc)
-                return
-            if len(data) != latest["size"]:
-                log.warning("download size %d != %d", len(data), latest["size"])
                 return
             self._start(latest, data)
         finally:

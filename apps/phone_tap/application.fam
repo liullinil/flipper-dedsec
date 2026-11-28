@@ -1,0 +1,10 @@
+App(
+    appid="phone_tap",
+    name="DedSec Phone Tap",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="phone_tap_app",
+    requires=["storage", "loader", "dialogs"],
+    stack_size=2 * 1024,
+    fap_category="NFC",
+    fap_description="Present a personal NFC tag to trigger an automation on your phone",
+)

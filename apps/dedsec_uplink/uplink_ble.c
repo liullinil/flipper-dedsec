@@ -43,7 +43,7 @@ static const BleGattCharacteristicParams uplink_rx_params = {
         0x1e, 0x4a, 0x00, 0x1d, 0x01, 0xc0, 0x5e, 0xde},
     .uuid_type = UUID_TYPE_128,
     .char_properties = CHAR_PROP_WRITE_WITHOUT_RESP | CHAR_PROP_WRITE,
-    .security_permissions = ATTR_PERMISSION_NONE,
+    .security_permissions = ATTR_PERMISSION_AUTHEN_WRITE,
     .gatt_evt_mask = GATT_NOTIFY_ATTRIBUTE_WRITE,
     .is_variable = CHAR_VALUE_LEN_VARIABLE,
 };
@@ -76,7 +76,7 @@ static const BleGattCharacteristicParams uplink_tx_params = {
         0x1e, 0x4a, 0x00, 0x1d, 0x02, 0xc0, 0x5e, 0xde},
     .uuid_type = UUID_TYPE_128,
     .char_properties = CHAR_PROP_READ | CHAR_PROP_NOTIFY,
-    .security_permissions = ATTR_PERMISSION_NONE,
+    .security_permissions = ATTR_PERMISSION_AUTHEN_READ,
     .gatt_evt_mask = GATT_DONT_NOTIFY_EVENTS,
     .is_variable = CHAR_VALUE_LEN_VARIABLE,
 };
@@ -169,8 +169,8 @@ static const GapConfig uplink_gap_template = {
             .Service_UUID_16 = UPLINK_ADV_UUID16,
         },
     .appearance_char = 0x0000,
-    .bonding_mode = false,
-    .pairing_method = GapPairingNone,
+    .bonding_mode = true,
+    .pairing_method = GapPairingPinCodeShow,
     .conn_param =
         {
             .conn_int_min = 0x06,

@@ -197,17 +197,21 @@ class Feed:
         if tag == "C" and len(parts) >= 3:
             seq = parts[1]
             command = "|".join(parts[2:])
-            if not self.cfg.get("cmd_enabled", True):
+            if not self.cfg.get("cmd_enabled", False):
                 self._emit(f"O|{seq}|remote shell is disabled on the PC")
                 self._emit(f"X|{seq}|-1")
                 return
             self.commands.put((seq, command))
         elif tag == "T" and len(parts) >= 3:
+            if not self.cfg.get("cmd_enabled", False):
+                return
             # Text entered while an interactive command (for example Codex) owns the PTY.
             seq = parts[1]
             text = "|".join(parts[2:])
             self._get_shell().write_input(seq, text)
         elif tag == "K" and len(parts) >= 2:
+            if not self.cfg.get("cmd_enabled", False):
+                return
             self._purge_output(parts[1])
             # even without a running shell this answers X|seq|-1, so the Flipper leaves RUN
             self._get_shell().cancel(parts[1])
@@ -304,6 +308,7 @@ def run_tray(feed, cfg):
     companion = {"busy": False, "retry_at": 0.0}
     ui = UiThread()                    # one Tk thread for the tray panel and the RF analyzer
     analyzer = {"window": None}
+    firmware = {"window": None}
 
     def lock_screen(blackout):
         from .blackout_screen import LockScreen
@@ -354,6 +359,16 @@ def run_tray(feed, cfg):
             window.close()
 
     ui.on_close(close_analyzer)
+
+    def open_firmware(*_args):
+        def show():
+            from .firmware_window import FirmwareWindow
+            current = firmware["window"]
+            if current is not None and current.window.winfo_exists():
+                current.show()
+            else:
+                firmware["window"] = FirmwareWindow(ui)
+        ui.call(show)
 
     def open_github(*_args):
         webbrowser.open(GITHUB_URL)
@@ -412,7 +427,9 @@ def run_tray(feed, cfg):
         while not stopping.wait(UPDATE_TICK):
             updater = feed.updater
             updater.check_async()
+            window = firmware["window"]
             if (getattr(sys, "frozen", False) and not companion["busy"] and not updater.busy()
+                    and not (window and window.installing)
                     and time.time() >= companion["retry_at"]
                     and updater.companion_update_available()):
                 companion["busy"] = True
@@ -426,6 +443,7 @@ def run_tray(feed, cfg):
         menu=pystray.Menu(
             pystray.MenuItem(status_text, None, enabled=False),
             pystray.MenuItem("RF HUNTER ANALYZER…", open_analyzer, default=True),
+            pystray.MenuItem("FIRMWARE OTA…", open_firmware),
             pystray.MenuItem("BLACKOUT NOW", blackout_now),
             pystray.MenuItem(auto_label, toggle_auto, checked=lambda _i: blackout.auto_enabled),
             pystray.MenuItem("BLACKOUT PIN…", lambda *_a: ask_pin()),
@@ -457,6 +475,7 @@ def run_tray(feed, cfg):
     def panel_items():
         return [
             {"label": "RF HUNTER ANALYZER", "action": open_analyzer, "style": "accent"},
+            {"label": "FIRMWARE OTA…", "action": open_firmware, "style": "accent"},
             {"label": "BLACKOUT NOW", "action": blackout_now, "style": "accent"},
             {"label": auto_label(), "action": toggle_auto},
             {"label": "CHANGE BLACKOUT PIN" if blackout.pin_set() else "SET BLACKOUT PIN",

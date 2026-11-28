@@ -1,6 +1,6 @@
 # Watch Dogs style desktop animations
 
-Nine 1-bit 128×64 idle animations for the Flipper Zero dolphin desktop (Unleashed `unlshd-093c`).
+Nine 1-bit 128×64 idle animations for the Flipper Zero dolphin desktop.
 Original pixel art inspired by the games — not copied Ubisoft assets. Previews include the desktop status bar.
 
 ![All animations](previews/showreel.gif)
@@ -17,7 +17,23 @@ Original pixel art inspired by the games — not copied Ubisoft assets. Previews
 | `WD_Operator_128x64` | ![](previews/WD_Operator_128x64.gif) | LED mask eyes: `o o`, `> <`, `^ ^`, `x x`, `+ +` |
 | `WD_Breach_128x64` | ![](previews/WD_Breach_128x64.gif) | ctOS breach terminal: SCANNING → BYPASS → ACCESS GRANTED |
 
-## How pacing and rotation work
+## DedSec firmware desktop
+
+The custom build on official firmware 1.5.1 includes the LED operator mask in flash.
+The updater installs the other eight animations on the microSD. All nine share the
+same selection weight. The desktop picks a scene after roughly 30 seconds. It
+continues to show the firmware's low battery, storage and level-up animations when needed.
+The app menu highlights the current item with a reverse-video bar and two stencil cuts.
+
+On a fresh desktop configuration, tap Left for DedSec Uplink, hold Left for NFC,
+tap Right for Infrared, and hold Right for NFC E-Ink. Existing shortcuts stay
+assigned. Change them in **Settings → Desktop → Set Quick Access Apps → Default Mode**.
+
+The firmware build consumes the committed pixel frames and animation metadata
+through [firmware_theme.py](../tools/firmware_theme.py). Rebuilding the firmware
+requires neither Windows fonts nor regeneration of the artwork.
+
+## Standalone animation pack for Unleashed
 
 - **Pace**: 2 frames per second, like the stock animations. Holds come from repeating a frame in
   `Frames order` (main frames stay 2–3 s, glitch flashes 0.5 s).

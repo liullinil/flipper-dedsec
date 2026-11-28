@@ -18,7 +18,7 @@
 #include "rf_decode.h"
 
 typedef enum { RfModeScout, RfModeCapture, RfModeFollow, RfModeNfc, RfModeCount } RfMode;
-typedef enum { RfBandAll, RfBand433, RfBand315, RfBand868, RfBandCount } RfBand;
+typedef enum { RfBandAll, RfBand433, RfBand315, RfBand868, RfBand915, RfBandCount } RfBand;
 
 typedef struct {
     uint8_t band; // RfBand

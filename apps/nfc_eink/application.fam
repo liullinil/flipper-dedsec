@@ -1,0 +1,13 @@
+App(
+    appid="nfc_eink",
+    name="DedSec Ink",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="dedsec_ink_main",
+    stack_size=3 * 1024,
+    fap_icon="icon.png",
+    fap_author="DedSec Flipper project and RebornedBrain",
+    fap_description="Write an operator badge or a saved image to a Waveshare or Good Display NFC e-paper panel",
+    fap_version=(1, 0),
+    fap_category="NFC",
+)

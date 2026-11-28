@@ -1,77 +1,47 @@
-# Flipper Zero — DedSec / Watch Dogs pack
+# DedSec для Flipper Zero
 
-A Flipper Zero project in a Watch Dogs / DedSec style for **Unleashed firmware** (`unlshd-093c`, API 88.9):
+Прошивка для Flipper Zero на базе официальной версии 1.5.1. Внутри — девять оригинальных пиксельных анимаций в духе Watch Dogs 2, монитор сессий Claude Code и Codex, пульты и запись NFC-дисплеев. Нужна microSD. Все функции используют штатные антенны Flipper, Bluetooth или ИК-порт.
 
-1. **DedSec Uplink** — one Flipper app + one Windows tray companion talking over Bluetooth LE:
-   a live PC monitor, a status board for your **Codex** and **Claude Code** sessions, a pocket
-   **cmd.exe**, and **RF Hunter** — a passive Sub-GHz / NFC-field logger whose records the companion
-   imports into an investigation window on the PC.
-2. **Desktop animations** — nine original 1-bit Watch Dogs style idle animations for the dolphin desktop.
+![Анимации рабочего стола](docs/animations.gif)
 
-![DedSec Uplink screens](docs/uplink_screens.png)
+## Установка
 
-*SYS · Codex sessions · session details · CMD · approval alert · update offer*
+1. Скачайте `dedsec-f7-1.6.0.tgz` и `DedSecUplink.exe` из [релиза 1.6.0](https://github.com/liullinil/flipper-dedsec/releases/tag/v1.6.0).
+2. Для установки по USB откройте qFlipper и выберите **Install from file** → архив `.tgz`. Также можно распаковать папку из архива целиком в **SD/update/** и открыть её **update.fuf** на Flipper.
+3. Для установки по Bluetooth вернитесь на рабочий стол Flipper, включите Bluetooth и выполните сопряжение штатного **Flipper** в настройках Windows по коду с его экрана. В трее Uplink откройте **Firmware OTA…**, выберите устройство и пакет, затем **Install and reboot Flipper**. Companion сверяет скачанный релиз по SHA-256, проверяет файлы на карте и передаёт установку штатному загрузчику.
+4. Для мониторинга запустите на Flipper **Apps → Bluetooth → DedSec Uplink**. В настройках Bluetooth Windows отдельно свяжите профиль **DedSec** с этим же Flipper по коду на экране. После этого в трее появится подключение, а на Flipper — вкладки **CDX** и **CLD**. Для перехода с версии 1.5.3 установите оба компонента 1.6.
 
-![Desktop animations](docs/animations.gif)
+Образ включает приложения и ресурсы microSD. Отдельный `dedsec_uplink.fap` в релизе предназначен для обновления только Uplink.
 
-## DedSec Uplink
+## Что открыть на Flipper
 
-| Tab | What it shows |
-|---|---|
-| **SYS** | CPU, RAM, network and disk load (bars with autoscale, or text) and a CPU history graph |
-| **CDX** | Codex sessions (`codex --profile …` and the desktop app): working / needs you / your turn, sub-agents, what each is doing |
-| **CLD** | Claude Code sessions (CLI and the Code tab of Claude Desktop), progress from the todo list |
-| **CMD** | A remote shell: type on the Flipper, it runs in a persistent shell on the PC, output and exit code come back |
-| **RF** | RF Hunter: passive Sub-GHz scan / capture / follow and NFC-field detection, journal on the SD card; every capture is decoded on the spot (KeeLoq, Princeton/EV1527, CAME, Nice, Starline, weather sensors...) and Follow is a Geiger counter |
+| Задача | Управление |
+| --- | --- |
+| Статусы Codex и Claude Code | **DedSec Uplink → CDX / CLD**. Откройте сессию, чтобы увидеть текущую задачу. Вибрация подскажет, когда нужно ответить. |
+| Карты и метки | **NFC** для 13,56 МГц или **125 kHz RFID** для низкочастотной метки. **Read → Save**, затем **Saved → Emulate**. Объём эмуляции зависит от протокола и доступных данных карты. |
+| Свой шлагбаум или ворота | **Sub-GHz → Add Manually**. Выберите тип пульта, сохраните и зарегистрируйте новый пульт штатным способом на приёмнике. Совместимость определяется моделью блока управления. [Инструкция Flipper](https://docs.flipper.net/zero/sub-ghz/add-new-remote) |
+| Бытовая техника | **Infrared → Universal Remotes** содержит ТВ, аудио, проекторы и кондиционеры. В **Saved Remotes → DedSec** есть ещё 14 конкретных пультов, включая шесть автомобильных. **Learn New Remote** позволяет записать кнопки своего пульта. [Модели и команды](firmware/IR-REMOTES.md) |
+| Дисплей e-ink | **Apps → NFC → DedSec Ink → Operator badge…**. Один раз выберите точную модель и приложите дисплей к задней стенке Flipper. При следующих запусках достаточно нажать **Write Operator**. Для своего изображения есть конвертер PNG и выбор файла. [Девять поддерживаемых профилей и инструкция](apps/nfc_eink/README.md) |
+| Частоты | **DedSec Uplink → RF**. Пассивный RF Hunter теперь принимает также на 915 МГц. Настройки 315, 433,92 и 868,35 МГц, журнал и импорт на ПК доступны как прежде. |
 
-- **Blackout**: OK on the SYS tab (or a lost link, if you turn that on) minimises everything, mutes the PC and covers every monitor with a DedSec lock screen; the PIN or the Flipper opens it again.
-- **Stays awake while the key is near**: as long as the Flipper is connected, the PC will not sleep or auto-lock; walk away and it drops back to its usual schedule.
-- **Vibrates** when a session needs you (question / approval, or the agent finished its turn) and when the console replies.
-- **Four font sizes** (Micro, Small, Normal, Large) for every tab; Cyrillic in session names, details and console output.
-- **Vertical mode** for holding the Flipper upright.
-- **Automatic updates**: the companion follows the GitHub releases, installs new Flipper app versions over BLE and replaces itself.
-- **Settings** on the Flipper: vibration, LED, screen wake, indicators, font size, orientation, tab order, RF options.
-- Companion: a DedSec tray panel, no settings to manage — it starts with Windows, keeps its Claude Code hooks on and updates itself and the Flipper app automatically; the RF analyzer, which can also put a PC's RF records on the Flipper to take them to another PC.
+На свежем рабочем столе короткое **←** открывает Uplink, короткое **→** — Infrared. Удерживайте **←** для NFC или **→** для DedSec Ink. Если у Flipper уже настроено избранное, пути доступны через обычное меню.
 
-![RF Hunter tab](docs/uplink_rf.png)
+![Экраны DedSec Uplink](docs/uplink_screens.png)
 
-![Blackout and the Geiger counter](docs/uplink_blackout.png)
+## Tesla, Honda и ещё несколько применений
 
-![Vertical mode](docs/uplink_vertical.png)
+**Зарядный лючок Tesla с iPhone.** Откройте **Apps → NFC → DedSec Phone Tap**. При первом запуске Flipper создаст личную метку NTAG213 на SD, при следующих — запустит эмуляцию той же метки. На iPhone в **Команды → Автоматизация → NFC** отсканируйте Flipper и выберите действие приложения Tesla для открытия зарядного порта своей машины, если оно доступно. Затем достаточно запустить Phone Tap и поднести его к телефону. Отдельный ключ разработчика не нужен. Команду автомобилю отправляет приложение Tesla, поэтому сценарий зависит от телефона, модели машины и доступности действия. [Автоматизации NFC в iOS](https://support.apple.com/guide/shortcuts/apde31e9638b/ios) · [Функции приложения Tesla](https://www.tesla.com/ownersmanual/model3/en_us/GUID-F6E2CD5E-F226-4167-AC48-BD021D1FFDAB.html)
 
-![Tray panel](docs/companion_tray.png)
+**Музыка в Honda HR-V.** В **Apps → Bluetooth → Remote → Media** подключите Flipper как Bluetooth-пульт к телефону, который воспроизводит музыку. **OK** — пауза, **← / →** — треки, **↑ / ↓** — громкость. Звук идёт через обычное подключение телефона к магнитоле. Реакция команд при Android Auto или CarPlay зависит от телефона и приложения. Если у магнитолы есть ИК-приёмник, можно использовать её штатный пульт для обучения независимо от Bluetooth.
 
-Full documentation: **[uplink/README.md](uplink/README.md)**.
+**Фото и выступления.** В подборке ИК-пультов есть Canon RC-6 и Sony RMT-814 для совместимых камер. **Bluetooth → Remote → Keynote** позволяет листать слайды. Эту же личную метку Phone Tap можно связать со сценой освещения или плейлистом в автоматизациях телефона.
 
-### Install
+## Сборка
 
-1. Download from [Releases](https://github.com/liullinil/flipper-dedsec/releases/latest):
-   - `dedsec_uplink.fap` → copy to `SD/apps/Bluetooth/` on the Flipper (qFlipper, the mobile app or the SD card).
-     Later versions arrive over the air.
-   - `DedSecUplink.exe` → run it on Windows (no Python needed). It sits in the tray and finds the Flipper by itself.
-2. On the Flipper: **Apps → Bluetooth → DedSec Uplink**.
+Нужны Git, Python 3.9+ и доступ к GitHub и серверу инструментов Flipper. Из корня репозитория выполните
 
-## Desktop animations
-
-Original pixel art *inspired by* the games (not copied assets): WATCH_DOGS wordmark, Blume/ctOS boot, DEDSEC
-decrypt, hooded skull, Legion W, brush-ring W, spray WD2, LED operator mask, ctOS breach terminal.
-Details, previews and how they rotate: **[assets/README.md](assets/README.md)**.
-
-## Repository
-
-| Path | Contents |
-|---|---|
-| [`apps/dedsec_uplink`](apps/dedsec_uplink) | The Flipper app (C, built with `ufbt`), including the RF Hunter engine |
-| [`uplink`](uplink) | The Windows companion (Python; also built as a single `.exe`), including the RF analyzer |
-| [`assets`](assets) | Animation sources, built `.bm` frames, previews |
-| [`tools`](tools) | Build scripts, Flipper USB helpers, the [screen renderer](tools/uplink_render) |
-| [`docs`](docs) | Images, the RF Hunter specification and protocol |
-
-## Build from source
-
-```bash
-cd apps/dedsec_uplink && ufbt                     # -> dist/dedsec_uplink.fap
-python tools/build_anims.py                       # -> assets/dolphin/*
-python -m pip install -r uplink/requirements.txt
-pythonw uplink/dedsec_uplink.pyw                  # or build the .exe, see uplink/README.md
+```sh
+python tools/build_firmware.py
 ```
+
+Скрипт получает исходники Flipper и их подмодули, сверяет коммит, применяет тему и собирает прошивку и FAP средствами fbt. Выходные файлы находятся в `dist/`. Для Windows-компаньона есть отдельные инструкции. [Сборка и протокол Uplink](uplink/README.md) · [Исходная прошивка](https://github.com/flipperdevices/flipperzero-firmware/tree/9e810dc399e027e48ce07751df72168abbb19065) · [Лицензия прошивки GPLv3](firmware/LICENSE)

@@ -1,6 +1,6 @@
 # DedSec Uplink
 
-A Flipper Zero app plus a Windows tray companion that talk over Bluetooth LE (no pairing):
+A Flipper Zero app plus a Windows tray companion that exchange data over paired Bluetooth LE:
 a live PC monitor, a status board for **Codex** and **Claude Code** sessions, a pocket **cmd.exe**, and
 **RF Hunter** — a passive Sub-GHz / NFC-field logger whose records the companion imports and shows in
 an investigation window.
@@ -15,7 +15,18 @@ an investigation window.
 | Flipper app | [`apps/dedsec_uplink`](../apps/dedsec_uplink) → `SD/apps/Bluetooth/dedsec_uplink.fap` | Own BLE service, the screens, vibration, keyboard for commands, RF Hunter engine, self-update |
 | Companion | `uplink/` (Python) or `DedSecUplink.exe` | Tray panel; collects load and agent state, runs commands, imports RF records, RF analyzer, keeps itself and the Flipper app up to date |
 
-Target: Flipper Zero on Unleashed `unlshd-093c` (API 88.9), Windows 10/11 with Bluetooth LE.
+The 1.6.0 release targets the DedSec Flipper Zero firmware and Windows 10/11 with Bluetooth LE.
+
+## Connect the session monitor
+
+Open **Apps → Bluetooth → DedSec Uplink** on the Flipper. In Windows Bluetooth settings,
+choose **Add device → Bluetooth → DedSec <name>** and enter the PIN shown on the Flipper.
+Launch `DedSecUplink.exe` and open **CDX** or **CLD** on the Flipper. The companion
+reconnects to the PIN-paired Uplink device when it is nearby. If two paired Uplink devices
+are advertising, close the app on the other Flipper.
+
+When upgrading from 1.5.x, install the new firmware using the firmware OTA steps below
+or copy the new FAP to the SD card first. The older FAP advertises an unpaired profile.
 
 ## Tabs
 
@@ -155,16 +166,32 @@ running command: Ctrl+C first, and after 2 seconds the command and everything it
 - cmd by default; `"shell": "powershell"` in `%LOCALAPPDATA%\DedSecUplink\config.json` switches it.
 - Programs launched with `start` from this shell close when it stops or the companion quits.
 
-**Security.** The BLE link has no pairing, so anyone in Bluetooth range who knows the protocol could send
-commands. Every command is logged and output is capped; if you don't use CMD, turn the shell off with
-`"cmd_enabled": false` in `%LOCALAPPDATA%\DedSecUplink\config.json`.
+The connection requires an authenticated Windows Bluetooth bond. Remote commands are disabled
+on new installations. To enable CMD on your own paired PC, set `"cmd_enabled": true` in
+`%LOCALAPPDATA%\DedSecUplink\config.json` and restart the companion.
 
 ## Over-the-air updates
+
+### Install the full firmware
+
+1. Exit the Flipper app to the device's home screen. Turn on Bluetooth under **Settings → Bluetooth**.
+   In Windows Bluetooth settings pair **Flipper <name>** using the PIN on the Flipper. This stock
+   profile and the **DedSec <name>** app profile each have their own pairing.
+2. In the Uplink tray open **Firmware OTA…**. Select your paired Flipper by name and address.
+   The default source is the latest DedSec F7 package on GitHub. **Choose .tgz…** selects a
+   local update package for an offline install.
+3. Choose **Install and reboot Flipper**. Uplink checks the release's SHA-256, uploads the
+   files to your microSD card and verifies each stored file with the Flipper's MD5 RPC.
+   If the transfer is interrupted, select the same package again. Verified files are reused.
+4. The Flipper's stock updater checks the manifest and loader. Watch the Flipper screen
+   through the reboot and resource installation, then open **DedSec Uplink** again.
+
+### Update the FAP and companion
 
 The companion checks the latest [GitHub release](https://github.com/liullinil/flipper-dedsec/releases)
 every 30 minutes. When the connected Flipper runs an older app it installs the new one by itself:
 
-1. it downloads `dedsec_uplink.fap` from the release;
+1. it downloads `dedsec_uplink.fap` from the release and checks its GitHub SHA-256;
 2. it streams the file over BLE in base64 chunks with an acknowledgement window (lost chunks are re-sent;
    apps older than 1.2.0 get one chunk at a time, every BLE write stays within the Flipper's 243-byte buffer);
 3. the app writes it next to itself, checks size and CRC-32, replaces its own `.fap` and restarts.
@@ -256,21 +283,19 @@ A hooded-skull icon appears in the tray (Windows may hide it under the `^` arrow
 The ring shows the link: green connected, yellow searching, grey paused, red error.
 
 A click on the icon (left or right) opens the DedSec panel: link and session status, RF records waiting on
-the Flipper, versions, update progress, and *RF Hunter analyzer*, *Blackout now*, *Auto Blackout* (off /
+the Flipper, versions, update progress, and *Firmware OTA*, *RF Hunter analyzer*, *Blackout now*, *Auto Blackout* (off /
 arms in n min / armed), *Set / change Blackout PIN*, *Pause uplink*, *Quit*. `> JOIN US_` opens this
 repository.
 
 ![Tray panel](../docs/companion_tray.png)
-
-There is nothing to set up:
 
 - **Start with Windows** and the **Claude Code hooks** are switched on at every start (if something turned
   them off, they come back).
 - **Updates are automatic.** Every 30 minutes the companion checks the latest release. `DedSecUplink.exe`
   downloads its new version, swaps itself and restarts; a Flipper app older than the release gets the new
   `.fap` over Bluetooth while it is connected (a failed attempt is retried after 10 minutes).
-- The remote shell is on and uses `cmd`; `%LOCALAPPDATA%\DedSecUplink\config.json` can switch it to
-  `"shell": "powershell"` or turn it off with `"cmd_enabled": false`. The same file keeps the Blackout
+- The optional remote shell uses `cmd`. Enable it with `"cmd_enabled": true` in
+  `%LOCALAPPDATA%\DedSecUplink\config.json`. The same file keeps the Blackout
   settings (`blackout_auto`, the hashed `blackout_pin`) and the keep-awake toggle (`keep_awake`, on by
   default — the PC stays awake and unlocked while the Flipper is connected).
 
@@ -281,12 +306,13 @@ Only one copy runs at a time.
 
 ### Build the .exe
 
-```bash
-hook\build.bat                      # the native Claude Code hook (MSVC) -> hook/uplink_hook.exe
-python -m pip install pyinstaller
-python -m PyInstaller --onefile --windowed --name DedSecUplink --collect-submodules bleak \
-    --collect-submodules bleak_winrt --collect-submodules winrt --hidden-import pystray._win32 \
-    --add-binary "hook/uplink_hook.exe;." dedsec_uplink.pyw
+Run in PowerShell inside `uplink/` with Python 3.11 on Windows and MSVC installed.
+The result is `dist/DedSecUplink.exe` at the repository root.
+
+```powershell
+.\hook\build.bat
+python -m pip install -r requirements.txt pyinstaller==6.22.3
+python -m PyInstaller --noconfirm --onefile --windowed --name DedSecUplink --distpath ../dist --workpath ../build/uplink-exe --specpath . --collect-submodules bleak --collect-submodules bleak_winrt --collect-all winpty --hidden-import pystray._win32 --add-binary "hook/uplink_hook.exe;." dedsec_uplink.pyw
 ```
 
 ### Where session state comes from

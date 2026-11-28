@@ -616,7 +616,7 @@ def sync_status_text(status: Optional[dict]) -> tuple:
 # Plain-language views of the records for the window (pure functions, tested headless).
 BANDS = {"ALL": (None, None, ""), "315": (300_000_000, 330_000_000, ""),
          "433": (420_000_000, 450_000_000, ""), "868": (860_000_000, 880_000_000, ""),
-         "NFC": (None, None, "nfc")}
+         "915": (902_000_000, 928_000_000, ""), "NFC": (None, None, "nfc")}
 VERDICT_TEXT = {"signal": "signal", "noise": "noise", "nfc": "NFC field"}
 NOISE_EDGES = 16            # fewer recorded edges than this ...
 NOISE_LENGTH_US = 50_000    # ... in a shorter burst: a noise spike, not a transmission
@@ -703,7 +703,7 @@ def decode_rows(decode: dict) -> list:
 def lane_of(event: RfEvent) -> str:
     if event.source_type == "nfc":
         return "NFC"
-    for name in ("315", "433", "868"):
+    for name in ("315", "433", "868", "915"):
         low, high, _source = BANDS[name]
         if low <= event.frequency_hz <= high:
             return name
@@ -711,9 +711,9 @@ def lane_of(event: RfEvent) -> str:
 
 
 def activity_lanes(events) -> list:
-    """The three Sub-GHz bands always (they give the picture context), then what else occurs."""
+    """Keep the legacy chart layout and add a lane for each extra source in the log."""
     present = {lane_of(event) for event in events}
-    return ["315", "433", "868"] + [lane for lane in ("OTHER", "NFC") if lane in present]
+    return ["315", "433", "868"] + [lane for lane in ("915", "OTHER", "NFC") if lane in present]
 
 
 def activity_window(times) -> tuple:
@@ -1037,7 +1037,7 @@ class AnalyzerWindow:
         tk.Label(filters, text="search", fg=ui.MUTED, bg=ui.BG, font=(ui.MONO, 8)).pack(
             side="left", padx=(4, 12))
         self._band_chips = {}
-        for band in ("ALL", "315", "433", "868", "NFC"):
+        for band in ("ALL", "315", "433", "868", "915", "NFC"):
             chip = ui.Chip(filters, band, lambda band=band: self.set_band(band))
             chip.pack(side="left", padx=(0, 4))
             self._band_chips[band] = chip

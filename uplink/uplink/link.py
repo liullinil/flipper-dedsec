@@ -1,10 +1,11 @@
-"""BLE link to the Flipper app: find "DedSec <name>", connect (no pairing), push text frames."""
+"""Exchange Uplink frames with the user's PIN-paired Flipper."""
 import asyncio
 import logging
 import threading
 import time
 
-from bleak import BleakClient, BleakScanner
+from bleak import BleakClient
+from .paired_ble import paired_devices, protected_characteristic
 
 RX_UUID = "de5ec001-1d00-4a1e-8b5e-0f11e7ca1000"  # PC -> Flipper (write)
 TX_UUID = "de5ec002-1d00-4a1e-8b5e-0f11e7ca1000"  # Flipper -> PC (notify)
@@ -66,7 +67,7 @@ class Link:
     @staticmethod
     def _match(dev, adv):
         name = adv.local_name or dev.name or ""
-        return name.startswith(NAME_PREFIX) or ADV_UUID in [u.lower() for u in adv.service_uuids]
+        return name.startswith(NAME_PREFIX + " ") or ADV_UUID in [u.lower() for u in adv.service_uuids]
 
     async def _main(self):
         backoff = 2
@@ -77,17 +78,18 @@ class Link:
                 continue
             self._set("searching")
             try:
-                dev = await BleakScanner.find_device_by_filter(self._match, timeout=8.0)
+                devices = await paired_devices(self._match)
             except Exception as exc:
                 log.warning("scan failed: %s", exc)
                 self._set("no bluetooth")
                 await asyncio.sleep(10)
                 continue
-            if dev is None:
+            if len(devices) != 1:
+                self._set("pair one DedSec device")
                 await self._nap(4)
                 continue
             try:
-                await self._session(dev)
+                await self._session(devices[0])
                 backoff = 2
             except Exception as exc:
                 log.warning("link error: %s", exc)
@@ -108,7 +110,9 @@ class Link:
             loop.call_soon_threadsafe(lost.set)
 
         async with BleakClient(dev, timeout=20.0, disconnected_callback=on_disconnect) as client:
-            self._set("connected", dev.name or dev.address)
+            rx = protected_characteristic(client, RX_UUID)
+            tx = protected_characteristic(client, TX_UUID)
+            await client.read_gatt_char(tx, use_cached=False)
             # the Flipper's RX characteristic holds at most 243 bytes: a longer write without
             # response is dropped silently, so long lines go out in several writes
             chunk = min(max(20, (client.mtu_size or 23) - 3), RX_WRITE_MAX)
@@ -126,10 +130,8 @@ class Link:
                     line, self._rxbuf = self._rxbuf, ""
                     self.on_rx(line.strip("\r"))
 
-            try:
-                await client.start_notify(TX_UUID, on_tx)
-            except Exception as exc:
-                log.warning("cannot subscribe TX (no remote cmd): %s", exc)
+            await client.start_notify(tx, on_tx)
+            self._set("connected", dev.name or dev.address)
             next_frame = 0.0
             while not (self._stop.is_set() or lost.is_set() or self._paused.is_set()):
                 now = time.time()
@@ -140,11 +142,11 @@ class Link:
                 for line in lines:
                     data = (line + "\n").encode("utf-8", "replace")
                     for i in range(0, len(data), chunk):
-                        await client.write_gatt_char(RX_UUID, data[i:i + chunk], response=False)
+                        await client.write_gatt_char(rx, data[i:i + chunk], response=False)
                 await asyncio.sleep(0.02 if lines else 0.05)
             if client.is_connected and (self._stop.is_set() or self._paused.is_set()):
                 try:
-                    await client.write_gatt_char(RX_UUID, b"B\n", response=False)
+                    await client.write_gatt_char(rx, b"B\n", response=False)
                     await asyncio.sleep(0.2)
                 except Exception:
                     pass

@@ -793,7 +793,7 @@ static void parse_line(App* app, char* line) {
             char ack[24];
             snprintf(ack, sizeof(ack), "UA|%ld", (long)w);
             uplink_send(app, ack);
-        } else if(f[0][1] == 'E') {
+        } else if(f[0][1] == 'E' && n == 2 && strcmp(app->ota.tag, f[1]) == 0) {
             if(ota_finish(&app->ota)) {
                 uplink_notify(app, NotifyUpdate);
                 app->restart_at = app->tick + 8; // show "updated" for 2 s, then relaunch
@@ -2293,7 +2293,7 @@ static const char* const orientation_vals[] = {"Horizontal", "Vertical"};
 // tab choices in the order the user sees them; stored as ScreenId
 static const char* const tab_vals[] = {"SYS", "CDX", "CLD", "CMD", "RF", "Off"};
 static const uint8_t tab_screens[] = {ScreenSys, ScreenCodex, ScreenClaude, ScreenCmd, ScreenRf, ScreenOff};
-static const char* const rf_band_vals[] = {"All", "433", "315", "868"};
+static const char* const rf_band_vals[] = {"All", "433", "315", "868", "915"};
 static const uint16_t rf_dwell_vals[] = {100, 250, 500, 1000, 2000};
 static const uint16_t rf_capture_vals[] = {250, 500, 1000, 2000};
 static const char* const rf_keep_vals[] = {"Delete", "Keep"};

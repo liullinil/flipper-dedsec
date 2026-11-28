@@ -51,7 +51,7 @@ typedef struct {
     uint8_t auto_update; // 0 notify only, 1 install new releases automatically
     uint8_t tabs[TAB_SLOTS]; // ordered tab slots, each a ScreenId (ScreenOff to hide)
     // RF Hunter
-    uint8_t rf_band; // RfBand: all / 433 / 315 / 868
+    uint8_t rf_band; // Saved RfBand index: all / 433 / 315 / 868 / 915
     int8_t rf_rssi; // trigger threshold, dBm
     uint16_t rf_dwell_ms; // Scout: time on each frequency
     uint16_t rf_capture_ms; // longest capture window
