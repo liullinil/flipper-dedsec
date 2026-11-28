@@ -1,0 +1,3 @@
+bundle.json text eol=lf
+country_names.tsv text eol=lf
+profile_catalog.inc text eol=lf

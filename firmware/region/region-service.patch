@@ -1,0 +1,243 @@
+diff --git a/applications/services/region/region.c b/applications/services/region/region.c
+index bed676f..e87ec45 100644
+--- a/applications/services/region/region.c
++++ b/applications/services/region/region.c
+@@ -10,6 +10,9 @@
+ 
+ #define SUBGHZ_REGION_FILENAME INT_PATH(".region_data")
+ 
++void region_profiles_init(Storage* storage);
++void region_profiles_provision(FuriHalRegion* incoming);
++
+ static bool region_istream_read(pb_istream_t* istream, pb_byte_t* buf, size_t count) {
+     File* file = istream->state;
+     size_t ret = storage_file_read(file, buf, count);
+@@ -79,7 +82,9 @@ static int32_t region_load_file(void* context) {
+ 
+         pb_region.bands.arg = malloc(sizeof(FuriHalRegion));
+ 
+-        if(!pb_decode(&istream, PB_Region_fields, &pb_region)) {
++        if(!pb_decode(&istream, PB_Region_fields, &pb_region) || !pb_region.country_code ||
++           !pb_region.country_code->size ||
++           pb_region.country_code->size >= sizeof(((FuriHalRegion*)0)->country_code)) {
+             FURI_LOG_E(TAG, "Failed to decode region file");
+             free(pb_region.bands.arg);
+             break;
+@@ -92,9 +97,8 @@ static int32_t region_load_file(void* context) {
+             pb_region.country_code->bytes,
+             MIN(pb_region.country_code->size, sizeof(region->country_code) - 1));
+ 
+-        furi_hal_region_set(region);
+-
+         FURI_LOG_I(TAG, "Dynamic region set: %s", region->country_code);
++        region_profiles_provision(region);
+     } while(0);
+ 
+     pb_release(PB_Region_fields, &pb_region);
+@@ -128,6 +132,7 @@ int32_t region_on_system_start(void* p) {
+     UNUSED(p);
+ 
+     Storage* storage = furi_record_open(RECORD_STORAGE);
++    region_profiles_init(storage);
+     furi_pubsub_subscribe(storage_get_pubsub(storage), region_storage_callback, NULL);
+ 
+     if(storage_sd_status(storage) != FSE_OK) {
+diff --git a/targets/f7/furi_hal/furi_hal_region.c b/targets/f7/furi_hal/furi_hal_region.c
+index 4e5ab7f..a60b8b4 100644
+--- a/targets/f7/furi_hal/furi_hal_region.c
++++ b/targets/f7/furi_hal/furi_hal_region.c
+@@ -1,4 +1,5 @@
+ #include <furi_hal_region.h>
++#include <region/region_profile_hal.h>
+ #include <furi_hal_version.h>
+ #include <furi.h>
+ 
+@@ -78,21 +79,34 @@ static const FuriHalRegion* const furi_hal_static_regions[] = {
+     [FuriHalVersionRegionJp] = &furi_hal_region_jp,
+ };
+ 
+-static FuriHalRegion* furi_hal_dynamic_region;
++static const FuriHalRegion* furi_hal_dynamic_region;
++static const FuriHalRegion* manual_region;
+ static FuriMutex* furi_hal_dynamic_region_mutex;
+ 
++/* HAL callers may retain the region or a pointer to one of its bands. Manual
++ * profiles and recognized provisions live in flash. Intern other provisions
++ * for the boot lifetime, once per distinct table, so a mount/reload cannot
++ * invalidate a pointer already handed to the UI, RPC, or a loaded FAP. */
++typedef struct RegionSnapshot {
++    struct RegionSnapshot* next;
++    FuriHalRegion* region;
++} RegionSnapshot;
++static RegionSnapshot* provisions;
++
+ void furi_hal_region_init(void) {
+     furi_assert(furi_hal_dynamic_region_mutex == NULL);
+     furi_hal_dynamic_region_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
+ }
+ 
+-const FuriHalRegion* furi_hal_region_get(void) {
++static const FuriHalRegion* region_get(bool automatic) {
+     const FuriHalVersionRegion region = furi_hal_version_get_hw_region();
+     const FuriHalRegion* ret;
+ 
+     furi_check(furi_mutex_acquire(furi_hal_dynamic_region_mutex, FuriWaitForever) == FuriStatusOk);
+ 
+-    if(region < FuriHalVersionRegionWorld && furi_hal_dynamic_region == NULL) {
++    if(!automatic && manual_region) {
++        ret = manual_region;
++    } else if(region < FuriHalVersionRegionWorld && furi_hal_dynamic_region == NULL) {
+         ret = furi_hal_static_regions[region];
+     } else {
+         ret = furi_hal_dynamic_region;
+@@ -103,16 +117,58 @@ const FuriHalRegion* furi_hal_region_get(void) {
+     return ret;
+ }
+ 
++const FuriHalRegion* furi_hal_region_get(void) {
++    return region_get(false);
++}
++
++const FuriHalRegion* furi_hal_region_get_auto(void) {
++    return region_get(true);
++}
++
++void furi_hal_region_set_override(const FuriHalRegion* region) {
++    furi_mutex_acquire(furi_hal_dynamic_region_mutex, FuriWaitForever);
++    manual_region = region;
++    furi_mutex_release(furi_hal_dynamic_region_mutex);
++}
++
++void furi_hal_region_set_auto_static(const FuriHalRegion* region) {
++    furi_mutex_acquire(furi_hal_dynamic_region_mutex, FuriWaitForever);
++    furi_hal_dynamic_region = region;
++    furi_mutex_release(furi_hal_dynamic_region_mutex);
++}
++
++bool furi_hal_region_equal(const FuriHalRegion* a, const FuriHalRegion* b) {
++    if(strncmp(a->country_code, b->country_code, sizeof(a->country_code)) != 0 ||
++       a->bands_count != b->bands_count)
++        return false;
++    for(size_t i = 0; i < a->bands_count; i++) {
++        const FuriHalRegionBand* x = &a->bands[i];
++        const FuriHalRegionBand* y = &b->bands[i];
++        if(x->start != y->start || x->end != y->end || x->power_limit != y->power_limit ||
++           x->duty_cycle != y->duty_cycle)
++            return false;
++    }
++    return true;
++}
++
+ void furi_hal_region_set(FuriHalRegion* region) {
+     furi_check(region);
+ 
+     furi_check(furi_mutex_acquire(furi_hal_dynamic_region_mutex, FuriWaitForever) == FuriStatusOk);
+ 
+-    if(furi_hal_dynamic_region) {
+-        free(furi_hal_dynamic_region);
++    RegionSnapshot* snapshot = provisions;
++    while(snapshot && !furi_hal_region_equal(snapshot->region, region)) {
++        snapshot = snapshot->next;
+     }
+-
+-    furi_hal_dynamic_region = region;
++    if(snapshot) {
++        if(region != snapshot->region) free(region);
++    } else {
++        snapshot = malloc(sizeof(RegionSnapshot));
++        snapshot->region = region;
++        snapshot->next = provisions;
++        provisions = snapshot;
++    }
++    furi_hal_dynamic_region = snapshot->region;
+ 
+     furi_check(furi_mutex_release(furi_hal_dynamic_region_mutex) == FuriStatusOk);
+ }
+diff --git a/targets/f7/furi_hal/furi_hal_subghz.c b/targets/f7/furi_hal/furi_hal_subghz.c
+index 220e921..1933326 100644
+--- a/targets/f7/furi_hal/furi_hal_subghz.c
++++ b/targets/f7/furi_hal/furi_hal_subghz.c
+@@ -39,22 +39,15 @@ typedef enum {
+ 
+ } SubGhzState;
+ 
+-/** SubGhz regulation, receive transmission on the current frequency for the
+- * region */
+-typedef enum {
+-    SubGhzRegulationOnlyRx, /**only Rx*/
+-    SubGhzRegulationTxRx, /**TxRx*/
+-} SubGhzRegulation;
+-
+ typedef struct {
+     volatile SubGhzState state;
+-    volatile SubGhzRegulation regulation;
++    volatile uint32_t tuned_frequency;
+     const GpioPin* async_mirror_pin;
+ } FuriHalSubGhz;
+ 
+ volatile FuriHalSubGhz furi_hal_subghz = {
+     .state = SubGhzStateInit,
+-    .regulation = SubGhzRegulationTxRx,
++    .tuned_frequency = 0,
+     .async_mirror_pin = NULL,
+ };
+ 
+@@ -278,6 +271,7 @@ void furi_hal_subghz_shutdown(void) {
+ 
+ void furi_hal_subghz_reset(void) {
+     furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
++    furi_hal_subghz.tuned_frequency = 0;
+     furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
+     cc1101_switch_to_idle(&furi_hal_spi_bus_handle_subghz);
+     cc1101_reset(&furi_hal_spi_bus_handle_subghz);
+@@ -303,8 +297,12 @@ void furi_hal_subghz_rx(void) {
+ }
+ 
+ bool furi_hal_subghz_tx(void) {
+-    if(furi_hal_subghz.regulation != SubGhzRegulationTxRx) return false;
+     furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
++    if(!furi_hal_subghz_is_frequency_valid(furi_hal_subghz.tuned_frequency) ||
++       !furi_hal_region_is_frequency_allowed(furi_hal_subghz.tuned_frequency)) {
++        furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
++        return false;
++    }
+     cc1101_switch_to_tx(&furi_hal_spi_bus_handle_subghz);
+     //waiting for the chip to switch to Tx mode
+     furi_check(cc1101_wait_status_state(&furi_hal_spi_bus_handle_subghz, CC1101StateTX, 10000));
+@@ -360,13 +358,8 @@ uint32_t furi_hal_subghz_set_frequency_and_path(uint32_t value) {
+ }
+ 
+ uint32_t furi_hal_subghz_set_frequency(uint32_t value) {
+-    if(furi_hal_region_is_frequency_allowed(value)) {
+-        furi_hal_subghz.regulation = SubGhzRegulationTxRx;
+-    } else {
+-        furi_hal_subghz.regulation = SubGhzRegulationOnlyRx;
+-    }
+-
+     furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
++    furi_hal_subghz.tuned_frequency = value;
+     uint32_t real_frequency = cc1101_set_frequency(&furi_hal_spi_bus_handle_subghz, value);
+     cc1101_calibrate(&furi_hal_spi_bus_handle_subghz);
+ 
+@@ -689,7 +682,8 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
+     furi_check(callback);
+ 
+     //If transmission is prohibited by regional settings
+-    if(furi_hal_subghz.regulation != SubGhzRegulationTxRx) return false;
++    if(!furi_hal_subghz_is_frequency_valid(furi_hal_subghz.tuned_frequency) ||
++       !furi_hal_region_is_frequency_allowed(furi_hal_subghz.tuned_frequency)) return false;
+ 
+     furi_hal_subghz_async_tx.callback = callback;
+     furi_hal_subghz_async_tx.callback_context = context;
+@@ -780,7 +774,10 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
+ #ifdef FURI_HAL_SUBGHZ_TX_GPIO
+     furi_hal_gpio_write(&FURI_HAL_SUBGHZ_TX_GPIO, true);
+ #endif
+-    furi_hal_subghz_tx();
++    if(!furi_hal_subghz_tx()) {
++        furi_hal_subghz_stop_async_tx();
++        return false;
++    }
+ 
+     LL_TIM_SetCounter(TIM2, 0);
+     LL_TIM_EnableCounter(TIM2);

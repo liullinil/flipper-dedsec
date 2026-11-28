@@ -23,6 +23,21 @@ APPS = {
 }
 
 
+def apply_overlay(patch):
+    git = ["git", "-C", str(BASE), "apply"]
+    if subprocess.run([*git, "--reverse", "--check", str(patch)], capture_output=True).returncode:
+        subprocess.run([*git, str(patch)], check=True)
+
+
+def stage_region_profiles():
+    overlay = ROOT / "firmware/region"
+    region_service = BASE / "applications/services/region"
+    apply_overlay(overlay / "region-service.patch")
+    apply_overlay(overlay / "ui.patch")
+    for name in ("region_profiles.h", "region_profiles.c", "region_profile_hal.h", "profile_catalog.inc"):
+        shutil.copy2(overlay / name, region_service / name)
+
+
 def stage_apps():
     for app in APPS:
         source = ROOT / "apps" / app
@@ -50,10 +65,8 @@ def main():
     subprocess.run(["git", "submodule", "update", "--init", "--recursive", "--depth", "1",
                     "--jobs", "6"], cwd=BASE, check=True)
     apply_theme(BASE)
-    analyzer_patch = str(ROOT / "firmware/analyzer.patch")
-    apply = ["git", "-C", str(BASE), "apply"]
-    if subprocess.run([*apply, "--reverse", "--check", analyzer_patch], capture_output=True).returncode:
-        subprocess.run([*apply, analyzer_patch], check=True)
+    apply_overlay(ROOT / "firmware/analyzer.patch")
+    stage_region_profiles()
     stage_apps()
     stage_sensor_apps(BASE)
     catalog = BASE / "applications/main/nfc/resources/apps_assets/amiibo_library"
