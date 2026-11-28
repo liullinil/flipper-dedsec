@@ -1,0 +1,14 @@
+App(
+    appid="amiibo_library",
+    name="Amiibo Library",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="amiibo_library_main",
+    requires=["gui", "storage", "dialogs", "loader"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_author="DedSec Flipper project",
+    fap_description="Search the amiibo catalog and emulate saved figures through NFC",
+    fap_version=(1, 0),
+    fap_category="NFC",
+)

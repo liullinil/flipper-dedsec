@@ -309,6 +309,8 @@ def run_tray(feed, cfg):
     ui = UiThread()                    # one Tk thread for the tray panel and the RF analyzer
     analyzer = {"window": None}
     firmware = {"window": None}
+    scripts = {"window": None}
+    demo = {"window": None}
 
     def lock_screen(blackout):
         from .blackout_screen import LockScreen
@@ -360,15 +362,26 @@ def run_tray(feed, cfg):
 
     ui.on_close(close_analyzer)
 
-    def open_firmware(*_args):
+    def open_window(slot, window_type):
         def show():
-            from .firmware_window import FirmwareWindow
-            current = firmware["window"]
+            current = slot["window"]
             if current is not None and current.window.winfo_exists():
                 current.show()
             else:
-                firmware["window"] = FirmwareWindow(ui)
+                slot["window"] = window_type(ui)
         ui.call(show)
+
+    def open_firmware(*_args):
+        from .firmware_window import FirmwareWindow
+        open_window(firmware, FirmwareWindow)
+
+    def open_scripts(*_args):
+        from .script_window import ScriptWindow
+        open_window(scripts, ScriptWindow)
+
+    def open_pairing_demo(*_args):
+        from .pairing_demo import PairingDemo
+        open_window(demo, PairingDemo)
 
     def open_github(*_args):
         webbrowser.open(GITHUB_URL)
@@ -430,6 +443,7 @@ def run_tray(feed, cfg):
             window = firmware["window"]
             if (getattr(sys, "frozen", False) and not companion["busy"] and not updater.busy()
                     and not (window and window.installing)
+                    and not (scripts["window"] and scripts["window"].sending)
                     and time.time() >= companion["retry_at"]
                     and updater.companion_update_available()):
                 companion["busy"] = True
@@ -444,6 +458,8 @@ def run_tray(feed, cfg):
             pystray.MenuItem(status_text, None, enabled=False),
             pystray.MenuItem("RF HUNTER ANALYZER…", open_analyzer, default=True),
             pystray.MenuItem("FIRMWARE OTA…", open_firmware),
+            pystray.MenuItem("BADUSB SCRIPTS…", open_scripts),
+            pystray.MenuItem("PAIRING DEMO…", open_pairing_demo),
             pystray.MenuItem("BLACKOUT NOW", blackout_now),
             pystray.MenuItem(auto_label, toggle_auto, checked=lambda _i: blackout.auto_enabled),
             pystray.MenuItem("BLACKOUT PIN…", lambda *_a: ask_pin()),
@@ -476,6 +492,8 @@ def run_tray(feed, cfg):
         return [
             {"label": "RF HUNTER ANALYZER", "action": open_analyzer, "style": "accent"},
             {"label": "FIRMWARE OTA…", "action": open_firmware, "style": "accent"},
+              {"label": "BADUSB SCRIPTS…", "action": open_scripts},
+              {"label": "PAIRING DEMO…", "action": open_pairing_demo},
             {"label": "BLACKOUT NOW", "action": blackout_now, "style": "accent"},
             {"label": auto_label(), "action": toggle_auto},
             {"label": "CHANGE BLACKOUT PIN" if blackout.pin_set() else "SET BLACKOUT PIN",

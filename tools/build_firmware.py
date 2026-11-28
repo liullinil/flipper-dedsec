@@ -16,7 +16,7 @@ RELEASE = ROOT / "dist"
 UPSTREAM = "https://github.com/flipperdevices/flipperzero-firmware.git"
 TAG = "1.5.1"
 COMMIT = "9e810dc399e027e48ce07751df72168abbb19065"
-APPS = {"dedsec_uplink": "Bluetooth", "nfc_eink": "NFC", "phone_tap": "NFC"}
+APPS = {"dedsec_uplink": "Bluetooth", "nfc_eink": "NFC", "phone_tap": "NFC", "amiibo_library": "NFC"}
 
 
 def stage_apps():
@@ -47,6 +47,12 @@ def main():
                     "--jobs", "6"], cwd=BASE, check=True)
     apply_theme(BASE)
     stage_apps()
+    catalog = BASE / "applications/main/nfc/resources/apps_assets/amiibo_library"
+    catalog.mkdir(parents=True, exist_ok=True)
+    for filename in ("catalog.tsv", "games.tsv", "LICENSE.txt"):
+        shutil.copy2(ROOT / "firmware/amiibo" / filename, catalog / filename)
+    demos = BASE / "applications/main/bad_usb/resources/badusb/DedSec"
+    shutil.copytree(ROOT / "uplink/uplink/demos", demos, dirs_exist_ok=True)
     infrared = BASE / "applications/main/infrared/resources/infrared/DedSec"
     if infrared.exists():
         if not infrared.resolve().is_relative_to(BASE.resolve()):

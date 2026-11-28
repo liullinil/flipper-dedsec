@@ -1,0 +1,6 @@
+REM Open a browser window on your computer before pressing Run. US keyboard layout.
+DELAY 600
+CTRL l
+DELAY 250
+STRING https://flipperzero.one
+ENTER

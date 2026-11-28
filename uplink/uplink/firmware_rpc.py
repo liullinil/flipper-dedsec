@@ -43,6 +43,11 @@ def blob(field, data):
     return varint(field << 3 | 2) + varint(len(data)) + data
 
 
+def request_frame(command_id, kind, payload, more=False):
+    body = number(1, command_id) + (number(3, 1) if more else b"") + blob(kind, payload)
+    return varint(len(body)) + body
+
+
 def read_number(data, offset=0):
     value = 0
     for shift in range(0, 70, 7):
@@ -119,8 +124,7 @@ class FirmwareRpc:
             self.responses.put_nowait(exc)
 
     async def _send(self, kind, payload, more=False):
-        body = number(1, self.command_id) + (number(3, 1) if more else b"") + blob(kind, payload)
-        message = varint(len(body)) + body
+        message = request_frame(self.command_id, kind, payload, more)
         offset = 0
         while offset < len(message):
             if not self.credit:

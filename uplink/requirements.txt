@@ -1,5 +1,6 @@
 bleak==0.22.3
 pystray
+pyserial==3.5
 psutil
 pillow
 pywinpty==2.0.15

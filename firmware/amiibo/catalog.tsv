@@ -1,0 +1,954 @@
+01000000034f0902	8-Bit Link	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0000000002380602	8-Bit Mario Classic Color	8-bit Mario	Super Mario	Figure	1,12,14,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+0000000002390602	8-Bit Mario Modern Color	8-bit Mario	Super Mario	Figure	1,12,14,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+34d3000104be1d02	A.K.I	Street Fighter 6	Street Fighter	Card	96
+34d3000104de1d02	A.K.I	Street Fighter 6	Street Fighter	Card	96
+0a1b000103d20502	Ace	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0233000103060502	Admiral	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+04e2000101090502	Agent S	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0489000100ef0502	Agnes	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d5000104c01d02	Akuma	Street Fighter 6	Street Fighter	Card	96
+34d5000104e01d02	Akuma	Street Fighter 6	Street Fighter	Card	96
+03710001005c0502	Al	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+34db000104e61d02	Alex	Street Fighter 6	Street Fighter	Card	96
+34db000104ef1d02	Alex	Street Fighter 6	Street Fighter	Card	96
+3dc1000004230002	Alex	Super Smash Bros.	Minecraft	Figure	110
+02c3000100dc0502	Alfonso	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03bd000100f90502	Alice	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02c4000100670502	Alli	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+2106000003601202	Alm	Fire Emblem	Fire Emblem	Figure	21,22,24,25,26,110
+044c0001008e0502	Amelia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02030001019a0502	Anabelle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+022f0001011e0502	Anchovy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+024a000101d10502	Angus	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0416000100fb0502	Anicotti	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0270000100ff0502	Ankha	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0208000100960502	Annalisa	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03ad000101b20502	Annalise	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02010001016a0502	Antonio	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+044b0001016c0502	Apollo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+037f000101aa0502	Apple	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+38460001042a1902	Asana Mutsuba	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+03d6000101570502	Astrid	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a0c000103c30502	Audie	Animal Crossing	Animal Crossing	Card	4,5,55,98
+045f000101a80502	Aurora	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+029e0001013d0502	Ava	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0450000100cf0502	Avery	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03290001009d0502	Axel	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a1e000103d50502	Azalea	Animal Crossing	Animal Crossing	Card	4,5,55,98
+04c6000101670502	Baabara	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+09cd020102ab0e02	Baby Luigi - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cd040102ad0e02	Baby Luigi - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cd050102ae0e02	Baby Luigi - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cd010102aa0e02	Baby Luigi - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cd030102ac0e02	Baby Luigi - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cc020102a60e02	Baby Mario - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cc040102a80e02	Baby Mario - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cc050102a90e02	Baby Mario - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cc010102a50e02	Baby Mario - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cc030102a70e02	Baby Mario - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+02d7000101300502	Bam	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1f03010004c91e03	Bandana Waddle Dee (& Winged Star)	Kirby Air Riders	Kirby	Figure	37,38,39,42,45,99
+04fd0001007b0502	Bangle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3b40000003a30002	Banjo & Kazooie	Super Smash Bros.	Banjo Kazooie	Figure	110
+3503010002e50f02	Barioth and Ayuria	Monster Hunter	Monster Hunter	Figure	6,73,74,75,83,84
+028d000101bd0502	Barold	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+32400000025b0002	Bayonetta	Super Smash Bros.	Bayonetta	Figure	9,108,109,110
+3240010003640002	Bayonetta - Player 2	Super Smash Bros.	Bayonetta	Figure	9,108,109,110
+02f4000103050502	Bea	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02210001013c0502	Beardo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02dd000100ea0502	Beau	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02a2000101ba0502	Becky	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+040e000100880502	Bella	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+029a000100ee0502	Benedict	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02fa000100970502	Benjamin	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0393000100a00502	Bertha	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+041b000100f10502	Bettina	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0500000100e70502	Bianca	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0394000100890502	Biff	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0809000004350402	Big Man	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+0809000004f90402	Big Man - Splatoon Raiders	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+03250001010a0502	Big Top	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0307000100640502	Bill	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0358000102fa0502	Billy	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+09ce020102b00e02	Birdo - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ce040102b20e02	Birdo - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ce050102b30e02	Birdo - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ce010102af0e02	Birdo - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ce030102b10e02	Birdo - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+02ed0001015a0502	Biskit	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0395000102fc0502	Bitty	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+04de000100ce0502	Blaire	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01b3000100b50502	Blanca	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+043e000101490502	Blanche	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34c8000104b31d02	Blanka	Street Fighter 6	Street Fighter	Card	96
+34c8000104d31d02	Blanka	Street Fighter 6	Street Fighter	Card	96
+0192000002470502	Blathers	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+01920001010d0502	Blathers	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0192000103ad0502	Blathers	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+027d000100630502	Bluebear	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+025d000100550502	Bob	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01410000035c0902	Bokoblin	Legend Of Zelda	The Legend of Zelda	Figure	4,5,6,14,32,33,55,98,110,113,114,115,116,117,118,119,121,122,124
+04a5000100740502	Bonbon	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02ee000101990502	Bones	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0017000002680102	Boo	Super Mario Bros.	Super Mario	Figure	9,14,29,48,49,51,57,58,100,101,102,103,104,107,110,124,130
+09cb020102a10e02	Boo - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cb040102a30e02	Boo - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cb050102a40e02	Boo - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cb010102a00e02	Boo - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cb030102a20e02	Boo - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+019e000100ad0502	Booker	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0469000101640502	Boomer	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+036b0001018b0502	Boone	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02c5000103080502	Boots	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0481000102f10502	Boris	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0005000000390102	Bowser	Super Mario Bros.	Super Mario	Figure	1,9,12,14,29,46,49,50,51,54,55,56,57,58,60,61,68,69,71,72,79,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+0005000000140002	Bowser	Super Smash Bros.	Super Mario	Figure	1,9,12,46,49,50,51,54,55,56,57,58,60,61,68,69,71,72,79,100,102,103,104,105,106,107,108,109,110,124,129,130
+09c9020102970e02	Bowser - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c9040102990e02	Bowser - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c90501029a0e02	Bowser - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c9010102960e02	Bowser - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c9030102980e02	Bowser - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0005000003730102	Bowser - Wedding	Super Mario Bros.	Super Mario	Figure	1,9,11,12,14,46,49,50,51,54,55,56,57,58,60,61,68,69,71,72,79,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+0006000000150002	Bowser Jr.	Super Smash Bros.	Super Mario	Figure	9,12,46,49,51,57,58,60,61,68,69,72,100,102,103,104,105,107,108,109,110,124,128,130
+09ca0201029c0e02	Bowser Jr. - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ca0401029e0e02	Bowser Jr. - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ca0501029f0e02	Bowser Jr. - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ca0101029b0e02	Bowser Jr. - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09ca0301029d0e02	Bowser Jr. - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+036e000102fb0502	Boyd	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+040f000101500502	Bree	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0190000101710502	Brewster	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0418000100d80502	Broccolo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02a50001018c0502	Broffina	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02d9000101c80502	Bruce	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0392000101270502	Bubbles	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03a40001014f0502	Buck	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03e6000100ec0502	Bud	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04940001009a0502	Bunnie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02eb000100de0502	Butch	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+044e000103150502	Buzz	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+210b000003a50002	Byleth	Super Smash Bros.	Fire Emblem	Figure	22,25,110
+34da000104e51d02	C. Viper	Street Fighter 6	Street Fighter	Card	96
+34da000104ee1d02	C. Viper	Street Fighter 6	Street Fighter	Card	96
+0a02000103b30502	C.J.	Animal Crossing	Animal Crossing	Card	4,5,55,98
+08010000025d0402	Callie	Splatoon	Splatoon	Figure	4,5,6,14,29,55,71,77,89,90,91,92,98,105,110,124,130
+0801000004360402	Callie - Alterna	Splatoon	Splatoon	Figure	4,5,6,14,55,71,89,90,91,92,98,105,124,130
+04e8000101ce0502	Cally	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d1000104bc1d02	Cammy	Street Fighter 6	Street Fighter	Card	96
+34d1000104dc1d02	Cammy	Street Fighter 6	Street Fighter	Card	96
+033b000100fa0502	Camofrog	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03c40001012b0502	Canberra	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04140001030a0502	Candi	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0600000000120002	Captain Falcon	Super Smash Bros.	F-Zero	Figure	1,12,46,54,55,105,108,109,110,124,130
+000a010004c20102	Captain Toad & Talking Flower	Super Mario Bros.	Super Mario	Figure	11,12,14,46,48,49,50,51,54,55,56,57,58,60,61,71,72,79,100,101,102,103,104,105,124,129,130
+04a4000100d40502	Carmen	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04e3000101650502	Caroline	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03d3000102f30502	Carrie	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+04c90001030d0502	Cashmere	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0193000002480502	Celeste	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+0193000101740502	Celeste	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0193000103ae0502	Celeste	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0454000101ae0502	Celia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+2107000003611202	Celica	Fire Emblem	Fire Emblem	Figure	21,22,24,25,26,110
+0a17000103ce0502	Cephalobot	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0369000100d30502	Cesar	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a19000103d00502	Chabwick	Animal Crossing	Animal Crossing	Card	4,5,55,98
+041e0001015f0502	Chadder	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+032e0101031c0502	Chai	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+1906000000240002	Charizard	Super Smash Bros.	Pokemon	Figure	46,105,108,109,110
+0220000100fd0502	Charlise	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1f04000004ca1e03	Chef Kawasaki (& Hop Star)	Kirby Air Riders	Kirby	Figure	37
+02e00101031d0502	Chelsea	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+02870001005a0502	Cheri	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02fb000100900502	Cherry	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+028c0001013e0502	Chester	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0356000101350502	Chevre	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+22c00000003a0202	Chibi Robo	Chibi-Robo!	Chibi Robo	Figure	12,46,105,110
+050b000100990502	Chief	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+019a000100b70502	Chip	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0486000100fc0502	Chops	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0217000101b30502	Chow	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04a10001016f0502	Chrissy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+21080000036f1202	Chrom	Fire Emblem	Fire Emblem	Figure	22,24,25,26,110
+2108000003880002	Chrom	Super Smash Bros.	Fire Emblem	Figure	22,24,25,26,110
+34c5000104b01d02	Chun-Li	Street Fighter 6	Street Fighter	Card	20,96
+34c5000104d01d02	Chun-Li	Street Fighter 6	Street Fighter	Card	20,96
+049f000103010502	Claude	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+04ff000101620502	Claudia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03830001009b0502	Clay	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03ab000103160502	Cleo	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+3600000002590002	Cloud	Super Smash Bros.	Final Fantasy	Figure	108,109,110
+3600010003620002	Cloud - Player 2	Super Smash Bros.	Final Fantasy	Figure	108,109,110
+03ae000100870502	Clyde	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0251000100c10502	Coach	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04800001008d0502	Cobb	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0496000100d90502	Coco	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04a6000100a30502	Cole	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03af0001012c0502	Colton	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02f2000100cc0502	Cookie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+019d000100ac0502	Copper	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+21050000025a0002	Corrin	Super Smash Bros.	Fire Emblem	Figure	21,22,24,25,26,108,109,110,130
+2105010003630002	Corrin - Player 2	Super Smash Bros.	Fire Emblem	Figure	21,22,24,25,26,108,109,110,130
+0342000101280502	Cousteau	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+043c000101cb0502	Cranston	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03490001018d0502	Croque	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0461000101610502	Cube	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04cd000101520502	Curlos	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0478000101630502	Curly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0216000100570502	Curt	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a0d000103c40502	Cyd	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0200000100a10502	Cyrano	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+018b000002460502	Cyrus	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+018b000101150502	Cyrus	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+3805000103981702	Daijobu	Power Pros	Power Pros	Card	35
+02f1000101450502	Daisy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0013000002660102	Daisy	Super Mario Bros.	Super Mario	Figure	9,14,29,55,57,58,60,71,100,101,102,103,104,107,110,124,130
+00130000037a0002	Daisy	Super Smash Bros.	Super Mario	Figure	9,55,57,58,60,71,100,102,103,104,107,110,124,130
+09c3020102790e02	Daisy - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c30401027b0e02	Daisy - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c30501027c0e02	Daisy - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+00130003039eff02	Daisy - Power Up Band	Super Nintendo World	Super Mario	Band	9,55,60,71,100,102,103,104,107,110
+09c3010102780e02	Daisy - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c30301027a0e02	Daisy - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0a04000103b50502	Daisy Mae	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0741000000200002	Dark Pit	Super Smash Bros.	Kid Icarus	Figure	12,46,105,108,109,110,130
+05c3000003800002	Dark Samus	Super Smash Bros.	Metroid	Figure	55,65,66,67,110
+0105000003580902	Daruk	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,32,33,55,98,110,113,114,115,116,117,118,119,121,122,124
+34cb000104b61d02	Dee Jay	Street Fighter 6	Street Fighter	Card	96
+34cb000104d61d02	Dee Jay	Street Fighter 6	Street Fighter	Card	96
+030b000100790502	Deena	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02da000101330502	Deirdre	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02c7000101220502	Del	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0401000100660502	Deli	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+030f0001016d0502	Derwin	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1d01000003750d02	Detective Pikachu	Pokemon	Pokemon	Figure	17,110
+34c9000104b41d02	Dhalsim	Street Fighter 6	Street Fighter	Card	96
+34c9000104d41d02	Dhalsim	Street Fighter 6	Street Fighter	Card	96
+02de0001009c0502	Diana	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3580000005062102	Diana	Pragmata	Pragmata	Figure	81
+0009000002650102	Diddy Kong	Super Mario Bros.	Super Mario	Figure	12,14,19,29,46,57,58,72,100,101,102,103,104,105,106,107,108,109,110,124,130
+00090000000d0002	Diddy Kong	Super Smash Bros.	Super Mario	Figure	12,19,46,57,58,72,100,102,103,104,105,106,107,108,109,110,124,130
+09c8020102920e02	Diddy Kong - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c8040102940e02	Diddy Kong - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c8050102950e02	Diddy Kong - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+000900030432ff02	Diddy Kong - Power Up Band	Super Nintendo World	Super Mario	Band	19,100,102,103,104,106,107,110
+09c8010102910e02	Diddy Kong - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c8030102930e02	Diddy Kong - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+018c000002430502	Digby	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+018c0001004c0502	Digby	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+018c010101180502	Digby - Raincoat	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+034a000101430502	Diva	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0324000101890502	Dizzy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0182010100460502	DJ KK	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+050f000103140502	Dobie	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+049e000101b70502	Doc	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a0b000103c20502	Dom	Animal Crossing	Animal Crossing	Card	4,5,55,98
+018f000100b30502	Don Resetti	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+018f010101190502	Don Resetti - Without Hat	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0008000002640102	Donkey Kong	Super Mario Bros.	Super Mario	Figure	1,12,14,19,29,46,54,55,56,57,58,60,61,71,72,78,100,101,102,103,104,105,107,108,109,110,124,130
+0008000000030002	Donkey Kong	Super Smash Bros.	Super Mario	Figure	1,12,19,46,54,55,56,57,58,60,61,71,72,78,100,102,103,104,105,107,108,109,110,124,130
+00080100042f1a02	Donkey Kong & Pauline	Donkey Kong	Super Mario	Figure	1,12,19,46,54,55,56,57,58,60,61,71,72,100,102,103,104,105,107,108,109,110,124,130
+09c70201028d0e02	Donkey Kong - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c70401028f0e02	Donkey Kong - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c7050102900e02	Donkey Kong - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+000800030431ff02	Donkey Kong - Power Up Band	Super Nintendo World	Super Mario	Band	19,55,60,71,100,102,103,104,107,110
+09c70101028c0e02	Donkey Kong - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c70301028e0e02	Donkey Kong - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+040c000101590502	Dora	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0495000101920502	Dotty	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0000010000190002	Dr. Mario	Super Smash Bros.	Super Mario	Figure	1,12,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+02cb000101360502	Drago	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0310000100f80502	Drake	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+033c000101000502	Drift	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+07820000002f0002	Duck Hunt	Super Smash Bros.	Classic Nintendo	Figure	12,46,105,108,109,110,124,130
+34ca000104b51d02	E. Honda	Street Fighter 6	Street Fighter	Card	96
+34ca000104d51d02	E. Honda	Street Fighter 6	Street Fighter	Card	96
+05c4000004131302	E.M.M.I.	Metroid	Metroid	Figure	14,55,65,66,67,110
+03aa000100e60502	Ed	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d4000104bf1d02	Ed	Street Fighter 6	Street Fighter	Card	96
+34d4000104df1d02	Ed	Street Fighter 6	Street Fighter	Card	96
+029b000100cb0502	Egbert	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d8000104e31d02	Elena	Street Fighter 6	Street Fighter	Card	96
+34d8000104ec1d02	Elena	Street Fighter 6	Street Fighter	Card	96
+0000040004c10102	Elephant Mario	Super Mario Bros.	Super Mario	Figure	1,12,14,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,101,102,103,104,105,107,108,109,110,124,129,130
+03fe000101a40502	Elise	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+032a000103070502	Ellie	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+03a7000101a10502	Elmer	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0326000101390502	Eloise	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03e70001012a0502	Elvis	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+35060000040d0f02	Ena	Monster Hunter	Monster Hunter	Figure	73,74,75
+02df000101910502	Erik	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04d30101031b0502	Etoile	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+03c6000100930502	Eugene	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04c7000100940502	Eunice	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a20000103d70502	Faith	Animal Crossing	Animal Crossing	Card	4,5,55,98
+05810000001c0002	Falco	Super Smash Bros.	Star Fox	Figure	9,12,46,93,94,95,105,108,109,110,124,130
+0511000101950502	Fang	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02d6000100560502	Fauna	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+026e000100ba0502	Felicity	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04df000100e80502	Filbert	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a03000103b40502	Flick	Animal Crossing	Animal Crossing	Card	4,5,55,98
+03ff000100f40502	Flip	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+046c0001008c0502	Flo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+043f000101550502	Flora	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0384000100860502	Flurry	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0580000000050002	Fox	Super Smash Bros.	Star Fox	Figure	1,9,12,46,54,55,78,93,94,95,105,108,109,110,124,130
+04a00001016e0502	Francine	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04510001015e0502	Frank	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01ae0001011b0502	Franklin	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+030e0001012f0502	Freckles	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a1d000103d40502	Frett	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0510000101070502	Freya	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0463000101310502	Friga	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04d0000101960502	Frita	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+033a000101cc0502	Frobert	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0808000004340402	Frye	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+0808000004f80402	Frye - Splatoon Raiders	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+02dc000100be0502	Fuchsia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0499000100df0502	Gabi	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3842000104261902	Gakuto Sogetsu	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+04850001014c0502	Gala	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3804000103971702	Ganda	Power Pros	Power Pros	Card	35
+01020100001b0002	Ganondorf	Super Smash Bros.	The Legend of Zelda	Figure	4,5,6,12,30,31,32,33,34,46,55,71,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01020100041a0902	Ganondorf - Tears of the Kingdom	Legend Of Zelda	The Legend of Zelda	Figure	4,5,6,12,14,30,31,32,33,34,46,55,71,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+04980001014a0502	Gaston	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02ca000101ca0502	Gayle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+049c000101400502	Genji	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03480001006b0502	Gigi	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0437000101050502	Gladys	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0316000101c00502	Gloria	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+000000030430ff02	Golden - Power Up Band	Super Nintendo World	Super Mario	Band	53,55,60,71,100,102,103,104,106,107,110,129
+02ea000101800502	Goldie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02ea000101d50502	Goldie - Amiibo Festival	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03c0000103100502	Gonzo	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0015000003670102	Goomba	Super Mario Bros.	Super Mario	Figure	9,14,49,51,58,100,101,102,103,104,105,107,110,124
+0299000100950502	Goose	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3540000005032002	Grace Ashcroft	Resident Evil	Resident Evil	Figure	82
+01a9000101760502	Gracie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0380000101870502	Graham	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0199000101160502	Grams	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0003010200410302	Green Yarn Yoshi	Yoshi's Woolly World	Super Mario	Yarn	12,14,46,50,51,53,54,55,56,57,58,60,61,71,72,79,97,98,100,102,103,104,105,107,108,109,110,124,128,129,130
+1b92000000250002	Greninja	Super Smash Bros.	Pokemon	Figure	46,105,108,109,110
+041c000101410502	Greta	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+021d000101cd0502	Grizzly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+021a000100da0502	Groucho	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+035a000100850502	Gruff	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0140000003550902	Guardian	Legend Of Zelda	The Legend of Zelda	Figure	4,5,6,14,32,33,55,98,110,113,114,115,116,117,118,119,121,122,124
+34c6000104b11d02	Guile	Street Fighter 6	Street Fighter	Card	96
+34c6000104d11d02	Guile	Street Fighter 6	Street Fighter	Card	96
+01a20001017d0502	Gulliver	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a2000103b90502	Gulliver	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0464000100c00502	Gwen	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+037e000101560502	Hamlet	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0005ff00023a0702	Hammer Slam Bowser	Skylanders	Super Mario	Figure	1,9,12,46,49,50,51,54,55,56,57,58,60,61,68,69,71,72,79,100,102,103,104,105,107,108,109,110,124,129,130
+0385000101060502	Hamphrey	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0373000101340502	Hans	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01910001004e0502	Harriet	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0398000100bf0502	Harry	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a05000103b80502	Harvey	Animal Crossing	Animal Crossing	Card	4,5,55,98
+3803000103961702	Hayakawa	Power Pros	Power Pros	Card	35
+04ef0001013b0502	Hazel	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+034b0001009f0502	Henry	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3640000003a20002	Hero	Super Smash Bros.	Dragon Quest	Figure	110
+0399000101c20502	Hippeux	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04a2000102e80502	Hopkins	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0462000100f60502	Hopper	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04b6000102ec0502	Hornsby	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0343000102ef0502	Huck	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+047b000100f50502	Hugh	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+078f000003810002	Ice Climbers	Super Smash Bros.	Classic Nintendo	Figure	110
+046a000101d00502	Iggly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3801000103941702	Ikari	Power Pros	Power Pros	Card	35
+021f000103170502	Ike	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+2101000000180002	Ike	Super Smash Bros.	Fire Emblem	Figure	12,13,21,22,23,24,25,26,46,105,108,109,110,130
+1bd7000003860002	Incineroar	Super Smash Bros.	Pokemon	Figure	110
+34dc000104e71d02	Ingrid	Street Fighter 6	Street Fighter	Card	96
+34dc000104f01d02	Ingrid	Street Fighter 6	Street Fighter	Card	96
+0800010003820002	Inkling	Super Smash Bros.	Splatoon	Figure	4,5,6,12,46,55,71,89,90,91,92,97,105,110,124,130
+0800010004150402	Inkling - Yellow	Splatoon	Splatoon	Figure	4,5,6,12,14,46,55,71,89,90,91,92,97,98,105,110,124,130
+08000200003f0402	Inkling Boy	Splatoon	Splatoon	Figure	4,5,6,12,14,29,46,55,71,89,90,91,92,98,105,110,124,130
+08000200036a0402	Inkling Boy - Neon Green	Splatoon	Splatoon	Figure	4,5,6,12,14,46,55,71,89,90,91,92,98,105,110,124,130
+0800020002600402	Inkling Boy - Purple	Splatoon	Splatoon	Figure	4,5,6,12,14,29,46,55,71,89,90,91,92,98,105,110,124,130
+08000100003e0402	Inkling Girl	Splatoon	Splatoon	Figure	4,5,6,12,14,29,46,55,71,89,90,91,92,97,98,105,110,124,130
+08000100025f0402	Inkling Girl - Lime Green	Splatoon	Splatoon	Figure	4,5,6,12,14,29,46,55,71,89,90,91,92,97,98,105,110,124,130
+0800010003690402	Inkling Girl - Neon Pink	Splatoon	Splatoon	Figure	4,5,6,12,14,46,55,71,89,90,91,92,97,98,105,110,124,130
+0800030000400402	Inkling Squid	Splatoon	Splatoon	Figure	4,5,6,12,14,29,46,55,71,89,90,91,92,98,105,110,124,130
+08000300036b0402	Inkling Squid - Neon Purple	Splatoon	Splatoon	Figure	4,5,6,12,14,46,55,71,89,90,91,92,98,105,110,124,130
+0800030002610402	Inkling Squid - Orange	Splatoon	Splatoon	Figure	4,5,6,12,14,29,46,55,71,89,90,91,92,98,105,110,124,130
+0a12000103c90502	Ione	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0181000100440502	Isabelle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+0181040103aa0502	Isabelle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+01810000037d0002	Isabelle	Super Smash Bros.	Animal Crossing	Figure	2,3,4,5,6,55,71,97,105,110,124,130
+0181000101d40502	Isabelle - Character Parfait	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+0181030101700502	Isabelle - Dress	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+01810201011a0502	Isabelle - Kimono	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+01810000024b0502	Isabelle - Summer Outfit	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,71,97,98,105,110,111,124,130
+0181050103bf0502	Isabelle - Sweater	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+0181010100b40502	Isabelle - Winter	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,97,98,105,110,111,130
+01810100023f0502	Isabelle - Winter Outfit	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,71,97,98,105,110,111,124,130
+1902000003830002	Ivysaur	Super Smash Bros.	Pokemon	Figure	110
+01ad000100b80502	Jack	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0238000102f80502	Jacob	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+023d000101b50502	Jacques	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03450001005f0502	Jambette	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34c3000004ac1d02	Jamie	Street Fighter 6	Street Fighter	Figure	96
+34c3000104ad1d02	Jamie	Street Fighter 6	Street Fighter	Card	96
+34c3000104ce1d02	Jamie	Street Fighter 6	Street Fighter	Card	96
+022d000100f20502	Jay	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+033f0001008f0502	Jeremiah	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1927000000260002	Jigglypuff	Super Smash Bros.	Pokemon	Figure	46,105,108,109,110
+01af0001011c0502	Jingle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02310001006a0502	Jitters	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a30001004a0502	Joan	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03080001014d0502	Joey	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3a00000003a10002	Joker	Super Smash Bros.	Persona	Figure	110
+34ce000104b91d02	JP	Street Fighter 6	Street Fighter	Card	96
+34ce000104d91d02	JP	Street Fighter 6	Street Fighter	Card	96
+0a0e000103c50502	Judy	Animal Crossing	Animal Crossing	Card	4,5,55,98
+043b000103030502	Julia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03b1000100f00502	Julian	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+028a000102e90502	June	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+34c7000104b21d02	Juri	Street Fighter 6	Street Fighter	Card	96
+34c7000104d21d02	Juri	Street Fighter 6	Street Fighter	Card	96
+0182000002400502	K. K. Slider	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,71,98,105,110,111,124,130
+0182000101d80502	K. K. Slider - Pikopuri	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0182000100a80502	K.K. Slider	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0182000103b20502	K.K. Slider	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0266000100680502	Kabuki	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01960000024e0502	Kapp'n	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+0196000100480502	Kapp'n	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+01b6000100ae0502	Katie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a5000101720502	Katrina	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0272000101860502	Katt	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+33c0000004200002	Kazuya	Super Smash Bros.	Tekken	Figure	110
+0453000101040502	Keaton	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02a6000101240502	Ken	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34c1000104a91d02	Ken	Street Fighter 6	Street Fighter	Card	20,96,110
+34c1000104cc1d02	Ken	Street Fighter 6	Street Fighter	Card	20,96,110
+34c1000003890002	Ken	Super Smash Bros.	Street Fighter	Figure	20,96,110
+0314000102f40502	Ketchup	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0487000101bf0502	Kevin	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01940000024a0502	Kicks	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+0194000100aa0502	Kicks	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0194000103b60502	Kicks	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0267000101080502	Kid Cat	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+035d000100c90502	Kidd	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0261000100650502	Kiki	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34c4000004ae1d02	Kimberly	Street Fighter 6	Street Fighter	Figure	96
+34c4000104af1d02	Kimberly	Street Fighter 6	Street Fighter	Card	96
+34c4000104cf1d02	Kimberly	Street Fighter 6	Street Fighter	Card	96
+1f02000002560c02	King Dedede	Kirby	Kirby	Figure	10,12,37,38,39,40,41,42,43,44,45,46,55,79,98,99,105,108,109,110,112,130
+1f02000000280002	King Dedede	Super Smash Bros.	Kirby	Figure	10,12,37,38,39,40,41,42,43,44,45,46,55,79,98,99,105,108,109,110,112,130
+1f02000004c71e03	King Dedede (& Tank Star)	Kirby Air Riders	Kirby	Figure	37,38,39,42,45,55,99,110
+00c00000037b0002	King K. Rool	Super Smash Bros.	Donkey Kong	Figure	19,110
+35c30000036e0a02	King Knight	Shovel Knight	Shovel Knight	Figure	15,36,85,86,87,88,110
+1f00000002540c02	Kirby	Kirby	Kirby	Figure	10,12,37,38,39,40,41,42,43,44,45,46,54,55,71,78,79,97,98,99,105,108,109,110,112,130
+1f000000000a0002	Kirby	Super Smash Bros.	Kirby	Figure	10,12,37,38,39,40,41,42,43,44,45,46,54,55,71,78,79,97,98,99,105,108,109,110,112,130
+1f00000004c41e03	Kirby (& Warp Star)	Kirby Air Riders	Kirby	Figure	37,38,39,42,45,55,71,99,110
+03d1000100c20502	Kitt	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+026b000100e90502	Kitty	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0222000101440502	Klaus	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02a4000100720502	Knox	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0281000101200502	Kody	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0023000003680102	Koopa Troopa	Super Mario Bros.	Super Mario	Figure	9,14,49,51,58,100,101,102,103,104,107,110,124,129
+05150001005b0502	Kyle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0189010103b10502	Label	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0189000100ab0502	Labelle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01b4000101130502	Leif	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0198000100b10502	Leila	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0197000101770502	Leilani	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3541000005042002	Leon S. Kennedy	Resident Evil	Resident Evil	Figure	82
+04fe000100590502	Leonardo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03ea0001030b0502	Leopold	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0003010200430302	Light Blue Yarn Yoshi	Yoshi's Woolly World	Super Mario	Yarn	12,14,46,50,51,53,54,55,56,57,58,60,61,71,72,79,97,98,100,102,103,104,105,107,108,109,110,124,128,129,130
+03380001011d0502	Lily	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d0000104bb1d02	Lily	Street Fighter 6	Street Fighter	Card	96
+34d0000104db1d02	Lily	Street Fighter 6	Street Fighter	Card	96
+040d000100780502	Limberg	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0100000000040002	Link	Super Smash Bros.	The Legend of Zelda	Figure	1,4,5,6,9,12,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0100000003530902	Link - Archer	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0100000003990902	Link - Link's Awakening	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01000000034c0902	Link - Majora's Mask	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01000000034b0902	Link - Ocarina of Time	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0100000003540902	Link - Rider	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01000000034e0902	Link - Skyward Sword	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0100000004180902	Link - Tears of the Kingdom	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01000000034d0902	Link - Twilight Princess	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+03ee0001008b0502	Lionel	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+06c00000000f0002	Little Mac	Super Smash Bros.	Punch Out	Figure	12,46,105,108,109,110,124,130
+050c000101c10502	Lobo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+026f000101900502	Lolly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+38c0000003911602	Loot Goblin	Diablo	Diablo	Figure	18
+02db0001005e0502	Lopez	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01c1000002440502	Lottie	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+01c1000100540502	Lottie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+01c10101017a0502	Lottie - Black Skirt And Bow	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+01c1020103bb0502	Lottie - Island	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+036d000103040502	Louie	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+1ac0000000110002	Lucario	Super Smash Bros.	Pokemon	Figure	46,105,108,109,110
+2281000002510002	Lucas	Super Smash Bros.	Earthbound	Figure	46,105,108,109,110,130
+023c000100bd0502	Lucha	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+2102000000290002	Lucina	Super Smash Bros.	Fire Emblem	Figure	12,13,21,22,23,24,25,26,46,97,105,108,109,110,130
+02ec000101c40502	Lucky	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+047c000101a00502	Lucy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0001000000350102	Luigi	Super Mario Bros.	Super Mario	Figure	1,12,14,29,46,48,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,78,79,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+00010000000c0002	Luigi	Super Smash Bros.	Super Mario	Figure	1,12,46,48,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,78,79,98,100,103,104,105,106,107,108,109,110,124,129,130
+09c10201026f0e02	Luigi - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c1040102710e02	Luigi - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c1050102720e02	Luigi - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0001000404401c02	Luigi - My Mario Wooden Blocks	My Mario Wooden Blocks	Super Mario	Block	1,12,27,28,46,48,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,78,79,98,100,103,104,105,106,107,108,109,110,124,129,130
+00010003039cff02	Luigi - Power Up Band	Super Nintendo World	Super Mario	Band	53,55,60,71,100,103,104,106,107,110,129
+09c10101026e0e02	Luigi - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c1030102700e02	Luigi - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+34c2000004aa1d02	Luke	Street Fighter 6	Street Fighter	Figure	96
+34c2000104ab1d02	Luke	Street Fighter 6	Street Fighter	Card	96
+34c2000104cd1d02	Luke	Street Fighter 6	Street Fighter	Card	96
+01b5000100510502	Luna	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01aa000100530502	Lyle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03c50001015c0502	Lyman	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d6000104e11d02	M. Bison	Street Fighter 6	Street Fighter	Card	96
+34d6000104eb1d02	M. Bison	Street Fighter 6	Street Fighter	Card	96
+0188000002410502	Mabel	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+0188000101120502	Mabel	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0188000103af0502	Mabel	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+02f8000101380502	Mac	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02f3000102f90502	Maddie	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+030a000101c70502	Maelle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0482000102fd0502	Maggie	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+35080000040f1802	Magnamalo	Monster Hunter Rise	Monster Hunter	Figure	73,75
+3c81000104f21d02	Mai	Street Fighter 6	Fatal Fury	Card	20,96
+3c81000104f31d02	Mai	Street Fighter 6	Fatal Fury	Card	20,96
+030d000101840502	Mallary	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+350b0000042d1802	Malzeno	Monster Hunter Rise	Monster Hunter	Figure	73
+34cc000104b71d02	Manon	Street Fighter 6	Street Fighter	Card	96
+34cc000104d71d02	Manon	Street Fighter 6	Street Fighter	Card	96
+027e000101690502	Maple	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02f9000101020502	Marcel	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03db0001006d0502	Marcie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0327000101c30502	Margie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+08020000025e0402	Marie	Splatoon	Splatoon	Figure	4,5,6,14,29,55,71,77,89,90,91,92,98,105,110,124,130
+0802000004370402	Marie - Alterna	Splatoon	Splatoon	Figure	4,5,6,14,55,71,89,90,91,92,98,105,124,130
+042a0001012d0502	Marina	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0804000003770402	Marina	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,110,124
+0804000004390402	Marina - Side Order	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,124
+0000000000340102	Mario	Super Mario Bros.	Super Mario	Figure	1,12,14,29,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+0000000000000002	Mario	Super Smash Bros.	Super Mario	Figure	1,12,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+0000000404431c02	Mario (Melody Car) - My Mario Wooden Blocks	My Mario Wooden Blocks	Super Mario	Block	
+09c00201026a0e02	Mario - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0000030003a60102	Mario - Cat	Super Mario Bros.	Super Mario	Figure	1,12,14,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,101,102,103,104,105,107,108,109,110,124,129,130
+00000000003c0102	Mario - Gold Edition	Super Mario Bros.	Super Mario	Figure	1,12,14,29,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+09c00401026c0e02	Mario - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c00501026d0e02	Mario - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+00000004043f1c02	Mario - My Mario Wooden Blocks	My Mario Wooden Blocks	Super Mario	Block	1,12,28,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+00000003039bff02	Mario - Power Up Band	Super Nintendo World	Super Mario	Band	53,55,60,71,100,102,103,104,106,107,110,129
+00000000003d0102	Mario - Silver Edition	Super Mario Bros.	Super Mario	Figure	1,12,14,29,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+09c0010102690e02	Mario - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c00301026b0e02	Mario - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0000000003710102	Mario - Wedding	Super Mario Bros.	Super Mario	Figure	1,11,12,14,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,78,79,97,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+0000050004e90102	Mario and Luma	Super Mario Bros.	Super Mario	Figure	1,12,14,46,48,49,50,51,52,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,101,102,103,104,105,107,108,109,110,124,129,130
+34cd000104b81d02	Marisa	Street Fighter 6	Street Fighter	Card	96
+34cd000104d81d02	Marisa	Street Fighter 6	Street Fighter	Card	96
+0a15000103cc0502	Marlo	Animal Crossing	Animal Crossing	Card	4,5,55,98
+04ee0001014b0502	Marshal	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+21000000000b0002	Marth	Super Smash Bros.	Fire Emblem	Figure	12,13,21,22,23,24,25,26,46,78,105,108,109,110,130
+028f0101031a0502	Marty	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+03d2000100e50502	Mathilda	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3480000003791502	Mega Man	Mega Man	Megaman	Figure	54,55,62,63,64,83,84,105,108,109,110,130
+3480000000310002	Mega Man	Super Smash Bros.	Megaman	Figure	54,55,62,63,64,83,84,105,108,109,110,130
+3480000002580002	Mega Man - Gold Edition	Super Smash Bros.	Megaman	Figure	54,55,62,63,64,83,84,105,108,109,110,130
+00030102023e0302	Mega Yarn Yoshi	Yoshi's Woolly World	Super Mario	Yarn	12,14,46,50,51,53,54,55,56,57,58,60,61,71,72,79,97,98,100,102,103,104,105,107,108,109,110,124,128,129,130
+0a0a000103c10502	Megan	Animal Crossing	Animal Crossing	Card	4,5,55,98
+03be000101980502	Melba	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04b9000101600502	Merengue	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+026d0001013f0502	Merry	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1f01000002550c02	Meta Knight	Kirby	Kirby	Figure	10,12,37,38,39,40,41,42,43,44,45,46,55,79,98,99,105,108,110,112,130
+1f01000000270002	Meta Knight	Super Smash Bros.	Kirby	Figure	10,12,37,38,39,40,41,42,43,44,45,46,55,79,98,99,105,108,110,112,130
+1f01000004c61e03	Meta Knight (& Shadow Star)	Kirby Air Riders	Kirby	Figure	37,38,39,42,45,55,99,110
+09d0020102ba0e02	Metal Mario - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d0040102bc0e02	Metal Mario - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d0050102bd0e02	Metal Mario - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d0010102b90e02	Metal Mario - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d0030102bb0e02	Metal Mario - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+05c1000003661302	Metroid	Metroid	Metroid	Figure	14,55,65,66,67,68,69,70,110,124
+19960000023d0002	Mewtwo	Super Smash Bros.	Pokemon	Figure	46,105,108,109,110
+0235000100840502	Midge	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01030000024f0902	Midna & Wolf Link	Legend Of Zelda	The Legend of Zelda	Figure	4,5,6,14,30,31,32,33,34,55,98,105,110,113,114,115,116,117,118,119,121,122,123,124,130
+07c0000000210002	Mii Brawler	Super Smash Bros.	Mii	Figure	12,46,108,109,110,130
+07c0020000230002	Mii Gunner	Super Smash Bros.	Mii	Figure	12,46,108,109,110,130
+07c0010000220002	Mii Swordfighter	Super Smash Bros.	Mii	Figure	12,46,108,109,110,130
+0a400000041d0002	Min Min	Super Smash Bros.	ARMS	Figure	110
+010d000004a70902	Mineru's Construct	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,55,98,117,119,121,122
+04e6000100820502	Mint	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+22440000043e1b02	Mio	Xenoblade Chronicles 3	Xenoblade	Figure	125,127
+01070000035a0902	Mipha	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,32,33,55,98,110,113,114,115,116,117,118,119,121,122,124
+04a7000101a60502	Mira	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0313000101210502	Miranda	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+025e000101250502	Mitzi	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0265000101540502	Moe	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0317000100a60502	Molly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02680001007d0502	Monique	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03fd000101580502	Monty	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+041a000100e00502	Moose	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03ec000101830502	Mott	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+07800000002d0002	Mr. Game & Watch	Super Smash Bros.	Classic Nintendo	Figure	12,46,105,108,109,110,124,130
+04d10001009e0502	Muffy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0284000102fe0502	Murphy	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+22420000041f0002	Mythra	Super Smash Bros.	Xenoblade	Figure	110,125,127
+3501000002e30f02	Nabiru	Monster Hunter	Monster Hunter	Figure	6,73,74,75,83,84
+3845000104291902	Nail Saionji	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+0357000100eb0502	Nan	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03fa000100d00502	Nana	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02b80001019c0502	Naomi	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+019b000100b60502	Nat	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02190001007e0502	Nate	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+22800000002c0002	Ness	Super Smash Bros.	Earthbound	Figure	12,46,71,105,108,109,110,130
+04e1000101be0502	Nibbles	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a07000103bc0502	Niko	Animal Crossing	Animal Crossing	Card	4,5,55,98
+22430000043d1b02	Noah	Xenoblade Chronicles 3	Xenoblade	Figure	125,127
+1f02010004c81e03	Noir Dedede (& Hydra)	Kirby Air Riders	Kirby	Figure	37,38,39,42,45,55,99,110
+02b70001030f0502	Norma	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0429000100700502	Octavian	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+08050200041b0402	Octoling - Blue	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98
+08050200038f0402	Octoling Boy	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,110
+08050100038e0402	Octoling Girl	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,110
+0805030003900402	Octoling Octopus	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,110
+04a3000101c90502	OHare	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02090001019f0502	Olaf	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+06400100001e0002	Olimar	Super Smash Bros.	Pikmin	Figure	1,12,29,46,54,55,105,108,109,110,124,130
+0286000103130502	Olive	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0260000100d20502	Olivia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3500020002e20f02	One-Eyed Rathalos and Rider - Female	Monster Hunter	Monster Hunter	Figure	6,73,74,75,83,84
+3500010002e10f02	One-Eyed Rathalos and Rider - Male	Monster Hunter	Monster Hunter	Figure	6,73,74,75,83,84
+0323000100760502	Opal	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a00000103ab0502	Orville	Animal Crossing	Animal Crossing	Card	4,5,55,98
+03c1000100bb0502	Ozzie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3340000000320002	Pac-Man	Super Smash Bros.	Pac-man	Figure	1,47,54,55,105,108,109,110,111,130
+350a000004111802	Palamute	Monster Hunter Rise	Monster Hunter	Figure	73,75
+350a0100042c1802	Palamute	Monster Hunter Rise	Monster Hunter	Figure	73,75
+3509000004101802	Palico	Monster Hunter Rise	Monster Hunter	Figure	73,75
+35090100042b1802	Palico	Monster Hunter Rise	Monster Hunter	Figure	73,75
+07420000001f0002	Palutena	Super Smash Bros.	Kid Icarus	Figure	12,46,97,105,108,109,110,124,130
+0488000100980502	Pancetti	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0202000101030502	Pango	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0328000102eb0502	Paolo	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+03b0000101a90502	Papi	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a40001004d0502	Pascal	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+035e0001018e0502	Pashmina	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0309000100c60502	Pate	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02b1000100690502	Patty	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+021e000101230502	Paula	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01ab0001017c0502	Pave	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3800000103931702	Pawapuro	Power Pros	Power Pros	Card	35
+0002000000360102	Peach	Super Mario Bros.	Super Mario	Figure	1,9,12,14,29,46,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+0002000000010002	Peach	Super Smash Bros.	Super Mario	Figure	1,9,12,46,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+09c2020102740e02	Peach - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0002010003a70102	Peach - Cat	Super Mario Bros.	Super Mario	Figure	1,9,12,14,46,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,101,102,103,104,105,107,108,109,110,124,129,130
+09c2040102760e02	Peach - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c2050102770e02	Peach - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0002000404411c02	Peach - My Mario Wooden Blocks	My Mario Wooden Blocks	Super Mario	Block	1,9,12,27,28,46,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,102,103,104,105,106,107,108,109,110,124,129,130
+00020003039dff02	Peach - Power Up Band	Super Nintendo World	Super Mario	Band	9,53,55,60,71,100,102,103,104,106,107,110,129
+09c2010102730e02	Peach - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c2030102750e02	Peach - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0002000003720102	Peach - Wedding	Super Mario Bros.	Super Mario	Figure	1,9,11,12,14,46,49,50,51,53,54,55,56,57,58,60,61,68,69,71,72,79,97,98,100,101,102,103,104,105,106,107,108,109,110,124,129,130
+03ac000101880502	Peaches	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04dd000100a20502	Peanut	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0803000003760402	Pearl	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,110,124
+0803000004380402	Pearl - Side Order	Splatoon	Splatoon	Figure	4,5,14,55,90,91,92,98,124
+04e0000100f70502	Pecan	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+023e000100d10502	Peck	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+036a0001019d0502	Peewee	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0483000101b00502	Peggy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+028b000100e30502	Pekoe	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a00001010f0502	Pelly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+041d0001018a0502	Penelope	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+019f000101110502	Pete	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a16000103cd0502	Petri	Animal Crossing	Animal Crossing	Card	4,5,55,98
+043d0001007c0502	Phil	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+019c000101730502	Phineas	Animal Crossing	Animal Crossing	Card	2,3,6,14,46,55,98,111
+0440000100ca0502	Phoebe	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a1000101100502	Phyllis	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+19ac000003850002	Pichu	Super Smash Bros.	Pokemon	Figure	110
+044d000101930502	Pierce	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04d2000101a70502	Pietro	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1919000000090002	Pikachu	Super Smash Bros.	Pokemon	Figure	46,105,108,109,110
+06420000035f1102	Pikmin	Pikmin	Pikmin	Figure	29,55,105,110,124
+09d1020102bf0e02	Pink Gold Peach - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d1040102c10e02	Pink Gold Peach - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d1050102c20e02	Pink Gold Peach - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d1010102be0e02	Pink Gold Peach - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09d1030102c00e02	Pink Gold Peach - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0003010200420302	Pink Yarn Yoshi	Yoshi's Woolly World	Super Mario	Yarn	12,14,46,50,51,53,54,55,56,57,58,60,61,71,72,79,97,98,100,102,103,104,105,107,108,109,110,124,128,129,130
+0215000101820502	Pinky	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0232000102ea0502	Piper	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+049a0001014e0502	Pippy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+00240000038d0002	Piranha Plant	Super Smash Bros.	Super Mario	Figure	100,102,103,104,110
+0740000000100002	Pit	Super Smash Bros.	Kid Icarus	Figure	12,46,105,108,109,110,130
+35c10000036c0a02	Plague Knight	Shovel Knight	Shovel Knight	Figure	15,36,85,86,87,88,110
+02a3000102ff0502	Plucky	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+1d40000003870002	Pokemon Trainer	Super Smash Bros.	Pokemon	Figure	110
+030c000101b80502	Pompom	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+027f000100b90502	Poncho	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+00800102035d0302	Poochy	Yoshi's Woolly World	Yoshi's Woolly World	Yarn	14,102,110,124,128,129,130
+0025010004c30102	Poplin & Prince Florian	Super Mario Bros.	Super Mario	Figure	14,101,102
+04ec000100770502	Poppy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0195000100b00502	Porter	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02ef000100580502	Portia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0344000100c50502	Prince	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04650001006e0502	Puck	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+033e000101a20502	Puddles	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0280000100830502	Pudge	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0263000100750502	Punchy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0264000101ac0502	Purrl	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+22410000041e0002	Pyra	Super Smash Bros.	Xenoblade	Figure	110,125,127
+1f400000035e1002	Qbby	BoxBoy!	BoxBoy!	Figure	10,38,39,41,42,45,99,110,112
+0436000101940502	Queenie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03180001006c0502	Quillson	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a18000103cf0502	Quinn	Animal Crossing	Animal Crossing	Card	4,5,55,98
+3504010002e60f02	Qurupeco and Dan	Monster Hunter	Monster Hunter	Figure	6,73,74,75,83,84
+07810000002e0002	R.O.B. - Famicom	Super Smash Bros.	Classic Nintendo	Figure	12,46,105,108,109,110,124,130
+0781000000330002	R.O.B. - NES	Super Smash Bros.	Classic Nintendo	Figure	12,46,105,108,109,110,124,130
+0347000103020502	Raddle	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+047a000100600502	Rasher	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d2000104bd1d02	Rashid	Street Fighter 6	Street Fighter	Card	96
+34d2000104dd1d02	Rashid	Street Fighter 6	Street Fighter	Card	96
+350c000004fa0f02	Ratha	Monster Hunter	Monster Hunter	Figure	73,76
+350d000004fb0f02	Ratha V	Monster Hunter	Monster Hunter	Figure	73,76
+3502010002e40f02	Rathian and Cheval	Monster Hunter	Monster Hunter	Figure	6,73,74,75,83,84
+0a0f000103c60502	Raymond	Animal Crossing	Animal Crossing	Card	4,5,55,98
+35050000040c0f02	Razewing Ratha	Monster Hunter	Monster Hunter	Figure	73,74,75
+01a80001004f0502	Redd	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a80101017e0502	Redd - Shirt	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+018a000002450502	Reese	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+018a000100a90502	Reese	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+04ba0001005d0502	Renee	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a10000103c70502	Reneigh	Animal Crossing	Animal Crossing	Card	4,5,55,98
+018e000002490502	Resetti	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,71,98,105,110,111,124,130
+018e000100490502	Resetti	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+018e010101780502	Resetti - Without Hat	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+01080000035b0902	Revali	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,32,33,55,98,110,113,114,115,116,117,118,119,121,122,124
+03e8000102f50502	Rex	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+04b3000100dd0502	Rhonda	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0339000101b10502	Ribbot	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+37c10000038c0002	Richter	Super Smash Bros.	Castlevania	Figure	110
+04e7000101320502	Ricky	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+05c20000037f0002	Ridley	Super Smash Bros.	Metroid	Figure	55,65,66,67,110
+0109000004a30902	Riju	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,33,55,98,117,119,121,122
+0374010103190502	Rilla	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0a1c000103d30502	Rio	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0415000101bb0502	Rizzo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3844000104281902	Roa Kirishima	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+0460000100a50502	Roald	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+022e000101d30502	Robin	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+21030000002a0002	Robin	Super Smash Bros.	Fire Emblem	Figure	12,13,21,22,23,24,25,26,46,105,108,109,110,130
+0390000101850502	Rocco	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03720001010b0502	Rocket	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0411000101ab0502	Rod	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+024b000101260502	Rodeo	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0381000100d50502	Rodney	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04fa000101680502	Rolf	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3843000104271902	Romin Kirishima	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+03da000101510502	Rooney	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03ed000101a30502	Rory	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0004000002620102	Rosalina	Super Mario Bros.	Super Mario	Figure	12,14,29,46,54,55,56,57,58,60,61,68,69,71,72,97,100,101,102,103,104,105,107,108,109,110,124,130
+0004010000130002	Rosalina & Luma	Super Smash Bros.	Super Mario	Figure	12,46,54,55,56,57,58,60,61,68,69,71,72,97,100,102,103,104,105,107,108,109,110,124,130
+09cf020102b50e02	Rosalina - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cf040102b70e02	Rosalina - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cf050102b80e02	Rosalina - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cf010102b40e02	Rosalina - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09cf030102b60e02	Rosalina - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0004010004ea0102	Rosalina and Lumas	Super Mario Bros.	Super Mario	Figure	12,14,46,54,55,56,57,58,60,61,68,69,71,72,97,100,101,102,103,104,105,107,108,109,110,124,130
+03a8000100910502	Roscoe	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+025f000101c50502	Rosie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+025f000101d70502	Rosie - Amiibo Festival	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a1f000103d60502	Roswell	Animal Crossing	Animal Crossing	Card	4,5,55,98
+018d0000024c0502	Rover	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+018d0001010c0502	Rover	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+04fb000101c60502	Rowan	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+2104000002520002	Roy	Super Smash Bros.	Fire Emblem	Figure	21,22,24,25,26,46,108,109,110,130
+049d000100ed0502	Ruby	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02710001019b0502	Rudy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+350e000004fc0f02	Rudy	Monster Hunter	Monster Hunter	Figure	73,76
+34c0000104a81d02	Ryu	Street Fighter 6	Street Fighter	Card	83,84,96,108,109,110,130
+34c0000104cb1d02	Ryu	Street Fighter 6	Street Fighter	Card	83,84,96,108,109,110,130
+34c0000002530002	Ryu	Super Smash Bros.	Street Fighter	Figure	83,84,96,108,109,110,130
+0187000100470502	Sable	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0187000103b00502	Sable	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+34d9000104e41d02	Sagat	Street Fighter 6	Street Fighter	Card	96
+34d9000104ed1d02	Sagat	Street Fighter 6	Street Fighter	Card	96
+01a6000100500502	Saharah	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01a6000103b70502	Saharah	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04e4000101b60502	Sally	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04100001007f0502	Samson	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+05c00000043b1302	Samus	Metroid	Metroid	Figure	1,9,12,14,46,54,55,65,66,67,68,69,70,71,78,97,105,108,109,110,124,130
+05c0000000060002	Samus	Super Smash Bros.	Metroid	Figure	1,9,12,46,54,55,65,66,67,68,69,70,71,78,97,105,108,109,110,124,130
+05c00000043a1302	Samus & Vi-O-La	Metroid	Metroid	Figure	1,9,12,14,46,54,55,66,67,68,69,70,71,78,97,105,108,109,110,124,130
+05c0000004121302	Samus - Metroid Dread	Metroid	Metroid	Figure	1,9,12,14,46,54,55,65,66,67,68,69,70,71,78,97,105,108,109,110,124,130
+05c0000003651302	Samus Aran	Metroid	Metroid	Figure	1,9,12,14,46,54,55,65,66,67,68,69,70,71,78,97,105,108,109,110,124,130
+0438000103000502	Sandy	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0a11000103c80502	Sasha	Animal Crossing	Animal Crossing	Card	4,5,55,98
+03a6000100c80502	Savannah	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0311000100d60502	Scoot	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3601000004210002	Sephiroth	Super Smash Bros.	Final Fantasy	Figure	110
+1d000001025c0d02	Shadow Mewtwo	Pokemon	Pokemon	Card	80
+04000001006f0502	Shari	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0101010000170002	Sheik	Super Smash Bros.	The Legend of Zelda	Figure	1,4,5,6,12,30,31,32,33,34,46,55,71,97,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+04ed000100620502	Sheldon	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02fc0001018f0502	Shep	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a09000103c00502	Sherb	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0a14000103cb0502	Shino	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0807000004330402	Shiver	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+0807000004f70402	Shiver - Splatoon Raiders	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+35c0000002500a02	Shovel Knight	Shovel Knight	Shovel Knight	Figure	7,8,15,36,85,86,87,88,110
+35c0000003920a02	Shovel Knight - Gold Edition	Shovel Knight	Shovel Knight	Figure	7,8,15,36,85,86,87,88
+01b1000100b20502	Shrunk	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01b10101017b0502	Shrunk - Loud Jacket	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+22400000002b0002	Shulk	Super Smash Bros.	Xenoblade	Figure	12,46,105,108,109,110,125,126,127,130
+010a000004a40902	Sidon	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,33,55,98,117,119,121,122
+03fb000101cf0502	Simon	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+37c00000038b0002	Simon	Super Smash Bros.	Castlevania	Figure	110
+0514000101530502	Skye	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02c9000100cd0502	Sly	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+08060100041c0402	Smallfry	Splatoon	Splatoon	Figure	4,5,14,55,91,92,98
+04970001007a0502	Snake	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+37800000038a0002	Snake	Super Smash Bros.	Metal Gear Solid	Figure	110
+0206000103120502	Snooty	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+3380000003781402	Solaire of Astora	Others	Dark Souls	Figure	16
+03820001016b0502	Soleil	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3200000000300002	Sonic	Super Smash Bros.	Sonic	Figure	52,54,55,105,108,109,110,130
+3f000000042e0002	Sora	Super Smash Bros.	Kingdom Hearts	Figure	110
+023f000101660502	Sparro	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+35c20000036d0a02	Specter Knight	Shovel Knight	Shovel Knight	Figure	15,36,85,86,87,88,110
+04b40001030c0502	Spike	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+047d0001012e0502	Spork/Crackle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+046d000100f30502	Sprinkle	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0439000103110502	Sprocket	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+1907000003840002	Squirtle	Super Smash Bros.	Pokemon	Figure	110
+04e5000101ad0502	Static	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04c8000102ed0502	Stella	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0452000100730502	Sterling	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3dc0000004220002	Steve	Super Smash Bros.	Minecraft	Figure	110
+026a000101460502	Stinky	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0282000101810502	Stitches	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0282000101d60502	Stitches - Amiibo Festival	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+024d000102f60502	Stu	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+3740000103741402	Super Mario Cereal	Others	Kellogs	Card	106
+1f00010004c51e03	Sword Kirby (& Dragoon)	Kirby Air Riders	Kirby	Figure	37,38,39,42,45,55,71,99,110
+03bf000101bc0502	Sydney	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+05c50000043c1302	Sylux	Metroid	Metroid	Figure	14,55,66,67
+04eb000102f00502	Sylvana	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+03d7000101b40502	Sylvia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+024f000100810502	T-Bone	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02690001011f0502	Tabby	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03410001030e0502	Tad	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+03fc000101470502	Tammi	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+028e0001019e0502	Tammy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0262000101370502	Tangy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04b2000101b90502	Tank	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04ea000103180502	Tasha	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+3841000104251902	Tatsuhisa "Luke" Kamijo	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+0214000100e40502	Teddy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3c80000104e81d02	Terry	Street Fighter 6	Fatal Fury	Card	20,96,110
+3c80000104f11d02	Terry	Street Fighter 6	Fatal Fury	Card	20,96,110
+3c80000003a40002	Terry Bogard	Super Smash Bros.	Fatal Fury	Figure	20,96,110
+046b000101970502	Tex	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+032d000100bc0502	Tia	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a13000103ca0502	Tiansheng	Animal Crossing	Animal Crossing	Card	4,5,55,98
+049b000100610502	Tiffany	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+2109000003701202	Tiki	Fire Emblem	Fire Emblem	Figure	22,24,25,26,110
+04cf000100e10502	Timbra	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01850001004b0502	Timmy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+01840000024d0502	Timmy & Tommy	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,98,105,110,111,124,130
+0184050103a90502	Timmy & Tommy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0185020101170502	Timmy - Full Apron	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0185040101790502	Timmy - Suit	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+02b2000100c40502	Tipper	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+000a000000380102	Toad	Super Mario Bros.	Super Mario	Figure	11,12,14,29,46,48,49,50,51,54,55,56,57,58,60,61,71,72,79,100,101,102,103,104,105,110,124,129,130
+000a000404451c02	Toad - My Mario Wooden Blocks	My Mario Wooden Blocks	Super Mario	Block	
+000a000303a0ff02	Toad - Power Up Band	Super Nintendo World	Super Mario	Band	11,55,60,71,100,102,103,104,110,129
+04a80101031e0502	Toby	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+026c000100c30502	Tom	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0183000002420502	Tom Nook	Animal Crossing	Animal Crossing	Figure	2,3,4,5,6,14,29,46,55,71,98,105,110,111,124,130
+0183000100450502	Tom Nook	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0183020103a80502	Tom Nook	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0183030103be0502	Tom Nook - Coat	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+01830101010e0502	Tom Nook - Jacket	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,105,111,130
+0186030101750502	Tommy - Suit	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0186010100af0502	Tommy - Uniform	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0100010000160002	Toon Link	Super Smash Bros.	The Legend of Zelda	Figure	1,4,5,6,9,12,30,31,32,33,34,46,54,55,71,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0100010003500902	Toon Link - The Wind Waker	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,9,12,14,30,31,32,33,34,46,54,55,71,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0101000003520902	Toon Zelda - The Wind Waker	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,12,14,30,31,32,33,34,46,55,71,97,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01b0000100520502	Tortimer	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0479000100920502	Truffles	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+35070000040e0f02	Tsukino	Monster Hunter	Monster Hunter	Figure	73,74,75
+032c000101480502	Tucker	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+010b000004a50902	Tulin	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,33,55,98,117,119,121,122
+0008ff00023b0702	Turbo Charge Donkey Kong	Skylanders	Super Mario	Figure	1,12,19,46,54,55,56,57,58,60,61,71,72,100,102,103,104,105,107,108,109,110,124,130
+021b000100800502	Tutu	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0230000101d20502	Twiggy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04fc000102ee0502	Tybalt	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0106000003590902	Urbosa	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,32,33,55,98,110,113,114,115,116,117,118,119,121,122,124
+021c000102f70502	Ursala	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+035c000101290502	Velma	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04c5000101010502	Vesta	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0252000100fe0502	Vic	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03a50001015b0502	Victoria	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0180000000080002	Villager	Super Smash Bros.	Animal Crossing	Figure	2,3,4,5,6,12,46,54,55,98,105,108,109,110,111,124,130
+03700001015d0502	Violet	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0513000102e70502	Vivian	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+0283000100c70502	Vladimir	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+1f03000002570c02	Waddle Dee	Kirby	Kirby	Figure	10,37,38,39,41,42,43,44,45,46,55,98,99,110,112,130
+0468000102f20502	Wade	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+02f0000100a70502	Walker	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03d9000101a50502	Walt	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0014000002670102	Waluigi	Super Mario Bros.	Super Mario	Figure	14,29,57,58,60,100,101,102,103,104,105,106,107,110,124,130
+09c6020102880e02	Waluigi - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c60401028a0e02	Waluigi - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c60501028b0e02	Waluigi - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c6010102870e02	Waluigi - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c6030102890e02	Waluigi - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0a08000103bd0502	Wardell	Animal Crossing	Animal Crossing	Card	4,5,55,98
+0007000002630102	Wario	Super Mario Bros.	Super Mario	Figure	12,14,29,46,54,55,56,57,58,60,61,100,101,102,103,104,105,106,107,108,109,110,124,130
+00070000001a0002	Wario	Super Smash Bros.	Super Mario	Figure	12,46,54,55,56,57,58,60,61,100,102,103,104,105,106,107,108,109,110,124,130
+09c5020102830e02	Wario - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c5040102850e02	Wario - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c5050102860e02	Wario - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c5010102820e02	Wario - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c5030102840e02	Wario - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+033d0001013a0502	Wart Jr.	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0312000103090502	Weber	Animal Crossing	Animal Crossing	Card	4,5,6,14,46,55,98
+01a7000101140502	Wendell	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+04ce000100db0502	Wendy	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+050e000100d70502	Whitney	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0700000000070002	Wii Fit Trainer	Super Smash Bros.	Wii Fit	Figure	12,46,78,97,105,108,109,110,124,130
+0a01000103ac0502	Wilbur	Animal Crossing	Animal Crossing	Card	4,5,55,98
+04cc000100a40502	Willow	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+03a9000100710502	Winnie	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a06000103ba0502	Wisp	Animal Crossing	Animal Crossing	Card	4,5,55,98
+05840000037e0002	Wolf	Super Smash Bros.	Star Fox	Figure	93,95,110
+050d000101420502	Wolfgang	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+3802000103951702	Yabe	Power Pros	Power Pros	Card	35
+0003000000370102	Yoshi	Super Mario Bros.	Super Mario	Figure	12,14,29,46,50,51,53,54,55,56,57,58,60,61,71,72,78,79,97,98,100,101,102,103,104,105,107,108,109,110,124,128,129,130
+0003000000020002	Yoshi	Super Smash Bros.	Super Mario	Figure	12,46,50,51,53,54,55,56,57,58,60,61,71,72,78,79,97,98,100,102,103,104,105,107,108,109,110,124,128,129,130
+09c40201027e0e02	Yoshi - Baseball	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c4040102800e02	Yoshi - Golf	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c4050102810e02	Yoshi - Horse Racing	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+0003000404421c02	Yoshi - My Mario Wooden Blocks	My Mario Wooden Blocks	Super Mario	Block	12,27,46,50,51,53,54,55,56,57,58,60,61,71,72,78,79,97,98,100,102,103,104,105,107,108,109,110,124,128,129,130
+00030003039fff02	Yoshi - Power Up Band	Super Nintendo World	Super Mario	Band	53,55,60,71,100,102,103,104,107,110,128,129
+09c40101027d0e02	Yoshi - Soccer	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+09c40301027f0e02	Yoshi - Tennis	Mario Sports Superstars	Mario Sports Superstars	Card	59,101,102
+01000000037c0002	Young Link	Super Smash Bros.	The Legend of Zelda	Figure	1,4,5,6,9,12,30,31,32,33,34,46,54,55,71,78,79,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+3840000104241902	Yuga Ohdo	Yu-Gi-Oh!	Yu-Gi-Oh!	Card	131
+03bc0001008a0502	Yuka	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+010c000004a60902	Yunobo	Legend Of Zelda	The Legend of Zelda	Figure	4,5,14,33,55,98,117,119,121,122
+34cf000104ba1d02	Zangief	Street Fighter 6	Street Fighter	Card	96
+34cf000104da1d02	Zangief	Street Fighter 6	Street Fighter	Card	96
+0101000003560902	Zelda	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,12,14,30,31,32,33,34,46,55,71,97,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+01010000000e0002	Zelda	Super Smash Bros.	The Legend of Zelda	Figure	1,4,5,6,12,30,31,32,33,34,46,55,71,97,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0101000004190902	Zelda - Tears of the Kingdom	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,12,14,30,31,32,33,34,46,55,71,97,98,105,108,109,110,113,114,115,116,117,118,119,121,122,123,124,130
+0101030004140902	Zelda and Loftwing	Legend Of Zelda	The Legend of Zelda	Figure	1,4,5,6,12,14,30,31,32,33,34,46,55,71,97,98,105,108,109,110,113,114,117,118,119,120,121,122,123,124,130
+02d8000100e20502	Zell	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+05c00100001d0002	Zero Suit Samus	Super Smash Bros.	Metroid	Figure	1,9,12,46,54,55,65,66,67,68,69,70,71,97,105,108,109,110,124,130
+01ac0001017f0502	Zipper	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111
+0a1a000103d10502	Zoe	Animal Crossing	Animal Crossing	Card	4,5,55,98
+042b000101af0502	Zucker	Animal Crossing	Animal Crossing	Card	2,3,4,5,6,14,46,55,98,111

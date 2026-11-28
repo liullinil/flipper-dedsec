@@ -312,7 +312,7 @@ The result is `dist/DedSecUplink.exe` at the repository root.
 ```powershell
 .\hook\build.bat
 python -m pip install -r requirements.txt pyinstaller==6.22.3
-python -m PyInstaller --noconfirm --onefile --windowed --name DedSecUplink --distpath ../dist --workpath ../build/uplink-exe --specpath . --collect-submodules bleak --collect-submodules bleak_winrt --collect-all winpty --hidden-import pystray._win32 --add-binary "hook/uplink_hook.exe;." dedsec_uplink.pyw
+python -m PyInstaller --noconfirm --onefile --windowed --name DedSecUplink --distpath ../dist --workpath ../build/uplink-exe --specpath . --collect-submodules bleak --collect-submodules bleak_winrt --collect-all winpty --hidden-import pystray._win32 --add-data "uplink/demos;uplink/demos" --add-binary "hook/uplink_hook.exe;." dedsec_uplink.pyw
 ```
 
 ### Where session state comes from

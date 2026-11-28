@@ -1,0 +1,6 @@
+REM Focus a blank text document on your computer, then press Run on the Flipper.
+DELAY 600
+STRING DEDSEC / UPLINK
+ENTER
+STRING This line was typed by a USB keyboard in my pocket.
+ENTER
