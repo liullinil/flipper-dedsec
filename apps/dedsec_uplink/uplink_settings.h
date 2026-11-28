@@ -4,18 +4,17 @@
 
 /* Persistent, user-editable settings (saved to APP_DATA_PATH(".uplink.settings")). */
 
-/* Stored numbers are kept from v1.1 (Off = 4), RF was added later as 5. */
+/* On-disk screen identifiers. Keep their numbers stable across versions. */
 typedef enum {
     ScreenSys = 0,
     ScreenCodex = 1,
     ScreenClaude = 2,
     ScreenCmd = 3,
     ScreenOff = 4, // slot disabled
-    ScreenRf = 5,
-    ScreenIdCount = 6,
+    ScreenIdCount = 5,
 } ScreenId;
 
-#define TAB_SLOTS 5
+#define TAB_SLOTS 4
 
 typedef enum {
     IndicatorsBars = 0,
@@ -50,17 +49,6 @@ typedef struct {
     uint8_t orientation; // Orientation
     uint8_t auto_update; // 0 notify only, 1 install new releases automatically
     uint8_t tabs[TAB_SLOTS]; // ordered tab slots, each a ScreenId (ScreenOff to hide)
-    // RF Hunter
-    uint8_t rf_band; // Saved RfBand index: all / 433 / 315 / 868 / 915
-    int8_t rf_rssi; // trigger threshold, dBm
-    uint16_t rf_dwell_ms; // Scout: time on each frequency
-    uint16_t rf_capture_ms; // longest capture window
-    uint8_t rf_feedback; // vibrate + blink on events
-    uint8_t rf_geiger; // Follow: Geiger counter clicks from the speaker
-    uint8_t rf_keep; // keep records on the SD card after the PC imported them
-    uint8_t rf_autostart; // start the receiver when the app starts
-    uint8_t rf_sync; // let the PC import records over BLE
-    int16_t rf_tz; // RTC local time minus UTC, minutes (learned from the PC)
 } UplinkSettings;
 
 void uplink_settings_default(UplinkSettings* s);

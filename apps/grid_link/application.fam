@@ -1,0 +1,13 @@
+App(
+    appid="grid_link",
+    name="Grid Link",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="grid_link_app",
+    targets=["f7"],
+    requires=["gui"],
+    stack_size=2 * 1024,
+    fap_category="Games",
+    fap_version=(1, 0),
+    fap_description="Rotate circuit traces to connect the inlet to the exit in three sectors",
+    fap_icon="icon.png",
+)

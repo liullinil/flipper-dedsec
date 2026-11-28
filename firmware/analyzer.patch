@@ -1,0 +1,88 @@
+diff --git a/applications/main/subghz/helpers/subghz_frequency_analyzer_worker.c b/applications/main/subghz/helpers/subghz_frequency_analyzer_worker.c
+index 624caf3..f4e1f8d 100644
+--- a/applications/main/subghz/helpers/subghz_frequency_analyzer_worker.c
++++ b/applications/main/subghz/helpers/subghz_frequency_analyzer_worker.c
+@@ -73,6 +73,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
+     float rssi_temp = -127.0f;
+     uint32_t frequency_temp = 0;
+ 
++    uint32_t sweep_frequency = 300000000;
+     //Start CC1101
+     furi_hal_subghz_reset();
+ 
+@@ -112,14 +113,26 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
+         subghz_frequency_analyzer_worker_load_registers(subghz_preset_ook_650khz);
+ 
+         // First stage: coarse scan
+-        for(size_t i = 0; i < subghz_setting_get_frequency_count(instance->setting); i++) {
+-            if(furi_hal_subghz_is_frequency_valid(
+-                   subghz_setting_get_frequency(instance->setting, i))) {
++        // Revisit the remote-control presets every pass. With the 650 kHz RX filter,
++        // 500 kHz steps overlap while the extra samples also cover the rest of each band.
++        size_t presets = subghz_setting_get_frequency_count(instance->setting);
++        for(size_t i = 0; i < presets + 8 && instance->worker_running; i++) {
++            uint32_t center;
++            if(i < presets) {
++                center = subghz_setting_get_frequency(instance->setting, i);
++            } else {
++                center = sweep_frequency;
++                sweep_frequency += 500000;
++                if(center == 348000000) sweep_frequency = 387000000;
++                if(center == 464000000) sweep_frequency = 779000000;
++                if(center == 928000000) sweep_frequency = 300000000;
++            }
++            if(furi_hal_subghz_is_frequency_valid(center)) {
+                 furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
+                 cc1101_switch_to_idle(&furi_hal_spi_bus_handle_subghz);
+                 frequency = cc1101_set_frequency(
+                     &furi_hal_spi_bus_handle_subghz,
+-                    subghz_setting_get_frequency(instance->setting, i));
++                    center);
+ 
+                 cc1101_calibrate(&furi_hal_spi_bus_handle_subghz);
+ 
+@@ -145,6 +158,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
+             }
+         }
+ 
++        if(!instance->worker_running) break;
+         FURI_LOG_T(
+             TAG,
+             "RSSI: avg %f, max %f at %lu, min %f",
+diff --git a/applications/main/subghz/views/subghz_frequency_analyzer.c b/applications/main/subghz/views/subghz_frequency_analyzer.c
+index 8e66c56..5fa29ce 100644
+--- a/applications/main/subghz/views/subghz_frequency_analyzer.c
++++ b/applications/main/subghz/views/subghz_frequency_analyzer.c
+@@ -37,6 +37,7 @@ struct SubGhzFrequencyAnalyzer {
+ typedef struct {
+     uint32_t frequency;
+     uint8_t rssi;
++    int8_t rssi_dbm;
+     uint32_t history_frequency[3];
+     bool signal;
+     SubGhzFrequencyAnalyzerLogItemArray_t log_frequency;
+@@ -174,10 +175,15 @@ void subghz_frequency_analyzer_draw(Canvas* canvas, SubGhzFrequencyAnalyzerModel
+         }
+         subghz_frequency_analyzer_log_frequency_draw(canvas, model);
+     } else {
+-        canvas_draw_str(canvas, 0, 8, "Frequency Analyzer");
++        canvas_draw_str(canvas, 0, 8, "WIDE RX / RSSI");
+         canvas_draw_icon(canvas, 109, 0, &I_Internal_ant_1_9x11);
+         canvas_draw_str(canvas, 0, 64, "RSSI");
+         subghz_frequency_analyzer_draw_rssi(canvas, model->rssi, 20, 64);
++        if(model->signal) {
++            char strength[12];
++            snprintf(strength, sizeof(strength), "%d dBm", model->rssi_dbm);
++            canvas_draw_str_aligned(canvas, 105, 8, AlignRight, AlignBottom, strength);
++        }
+ 
+         subghz_frequency_analyzer_history_frequency_draw(canvas, model);
+     }
+@@ -363,6 +369,7 @@ void subghz_frequency_analyzer_pair_callback(
+         SubGhzFrequencyAnalyzerModel * model,
+         {
+             model->rssi = rssi_sanitize(rssi);
++            model->rssi_dbm = (int8_t)rssi;
+             model->frequency = frequency;
+             model->signal = signal;
+             if(frequency) {

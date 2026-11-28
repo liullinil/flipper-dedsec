@@ -27,7 +27,7 @@ if os.name == "nt":  # pragma: no cover - exercised on Windows only
     def replace(src, dst) -> None:
         """Rename src over dst and return only after the change reached the disk.
 
-        A reader (for example the analyzer reloading the folder) can hold the target open for a
+        A reader can hold the target open for a
         moment; Windows reports that as a sharing violation, so retry briefly before giving up."""
         flags = MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
         for attempt in range(10):

@@ -35,20 +35,12 @@ def test_replace_copies_where_renames_are_refused(tmp_path, monkeypatch):
     assert calls[1] & files.MOVEFILE_COPY_ALLOWED and calls[1] & files.MOVEFILE_WRITE_THROUGH
 
 
-def test_rf_store_and_session_acks_survive_refused_renames(tmp_path, monkeypatch):
+def test_session_acks_survive_refused_renames(tmp_path, monkeypatch):
     import json
 
-    from uplink.rf_hunter import EventStore, RfEvent
     from uplink.session_views import SessionViews
 
     monkeypatch.setattr(files, "_MoveFileExW", refusing_renames([]))
-    record = {"event_id": "rf-a-s1-1", "device_uuid": "a", "session_id": "s1", "sequence_number": 1,
-              "captured_at_utc": "2026-10-07T10:00:00Z", "monotonic_ms": 5, "source_type": "subghz",
-              "frequency_hz": 433920000}
-    payload = (json.dumps(record) + "\n").encode()
-    store = EventStore(tmp_path / "store")
-    store.add(RfEvent.from_dict(record), capture=payload)
-    assert EventStore(tmp_path / "store", read_only=True).read_capture("rf-a-s1-1") == payload
     views = SessionViews(str(tmp_path / "acks.json"))
     views._acks.add(("X", "k1", "r1"))
     views._save()

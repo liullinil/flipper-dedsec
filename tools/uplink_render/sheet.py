@@ -48,17 +48,14 @@ def main():
         os.path.join(DOCS, "uplink_screens.png"), 3)
     sheet(
         ["sys_bars_v_normal", "cdx_list_v_normal", "cdx_detail_v_normal", "cmd_v_normal",
-         "rf_scout_v_normal", "offline_v_normal"],
+         "alert_approval_v_normal", "offline_v_normal"],
         os.path.join(DOCS, "uplink_vertical.png"), 6)
     sheet(
-        [f"{screen}_h_{size}" for screen in ("sys_bars", "cdx_list", "rf_scout")
+        [f"{screen}_h_{size}" for screen in ("sys_bars", "cdx_list", "cmd")
          for size in ("micro", "small", "normal", "large")],
         os.path.join(DOCS, "uplink_fonts.png"), 4)
-    sheet(["rf_scout_h_normal", "rf_decoded_h_normal", "rf_follow_h_normal",
-           "rf_geiger_h_normal", "rf_nfc_h_normal", "rf_full_h_normal"],
-          os.path.join(DOCS, "uplink_rf.png"), 3)
-    sheet(["sys_blackout_ask_h_normal", "sys_blackout_h_normal", "rf_geiger_v_normal"],
-          os.path.join(DOCS, "uplink_blackout.png"), 3)
+    sheet(["sys_blackout_ask_h_normal", "sys_blackout_h_normal"],
+          os.path.join(DOCS, "uplink_blackout.png"), 2)
 
 
 if __name__ == "__main__":

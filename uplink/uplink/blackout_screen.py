@@ -347,7 +347,7 @@ class CircuitScene(Scene):
         for _ in range(5):
             x, y = rnd.randrange(0, max(grid, w - grid * 3), grid), rnd.randrange(0, max(grid, h - grid * 2), grid)
             self.c.create_rectangle(x, y, x + grid * 3, y + grid * 2, fill="#081219", outline=self.a1)
-            self.c.create_text(x + grid * 1.5, y + grid, text=rnd.choice(("ctOS", "BLUME", "CPU", "RF", "SoC")),
+            self.c.create_text(x + grid * 1.5, y + grid, text=rnd.choice(("ctOS", "BLUME", "CPU", "RAM", "SoC")),
                                fill=dim(self.a1, 0.7), font=(ui.MONO, self.fx, "bold"))
         self.pulses = [[rnd.randrange(len(self.traces)), rnd.random(),
                         self.c.create_oval(0, 0, 0, 0, fill=self.a2, outline="")] for _ in range(14)]
@@ -372,7 +372,7 @@ class CircuitScene(Scene):
 
 
 class RadarScene(Scene):
-    """A sweep with fading blips, labelled with the RF Hunter's bands."""
+    """Animated radar sweep with fading blips."""
     name = "radar"
 
     def __init__(self, canvas, w, h, rnd, palette=None):
@@ -386,10 +386,6 @@ class RadarScene(Scene):
             rad = math.radians(a)
             self.c.create_line(self.cx, self.cy, self.cx + self.r * math.cos(rad), self.cy + self.r * math.sin(rad),
                                fill="#0b1f27")
-        for text, k, a in (("315", 0.3, 200), ("433.92", 0.55, 320), ("868", 0.85, 60), ("NFC", 0.16, 120)):
-            rad = math.radians(a)
-            self.c.create_text(self.cx + self.r * k * math.cos(rad), self.cy + self.r * k * math.sin(rad),
-                               text=text, fill=dim(self.a1, 0.6), font=(ui.MONO, self.fx))
         self.sweep = self.c.create_line(0, 0, 0, 0, fill=self.a1, width=3)
         self.trail = [self.c.create_line(0, 0, 0, 0, fill=dim(self.a1, 0.6 - i * 0.1), width=2) for i in range(5)]
         self.blips = []
@@ -438,8 +434,6 @@ class SpectrumScene(Scene):
             self.c.create_line(self.x0, y, self.x1, y, fill="#0b1f27")
         size = max(34, h // 9)
         self.wordmark(w // 2, h * 0.16, size)
-        self.c.create_text(w // 2, h * 0.16 + size * 0.85, text="RF HUNTER  ·  PASSIVE  ·  NOTHING TRANSMITTED",
-                           fill=ui.ORANGE, font=(ui.MONO, self.fx, "bold"))
 
     def tick(self, frame):
         breath = 0.08 + 0.04 * math.sin(frame / 9.0)

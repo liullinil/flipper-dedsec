@@ -11,6 +11,20 @@ index 858efb9..8b4145a 100644
  #define NO_SD_ANIMATION_NAME       "L1_NoSd_128x49"
  #define BAD_BATTERY_ANIMATION_NAME "L1_BadBattery_128x47"
 
+diff --git a/applications/services/desktop/desktop.c b/applications/services/desktop/desktop.c
+index 60f1c21..57f8a34 100644
+--- a/applications/services/desktop/desktop.c
++++ b/applications/services/desktop/desktop.c
+@@ -284,8 +284,8 @@ static Desktop* desktop_alloc(void) {
+     desktop->main_view_stack = view_stack_alloc();
+     desktop->main_view = desktop_main_alloc();
+     View* dolphin_view = animation_manager_get_animation_view(desktop->animation_manager);
+-    view_stack_add_view(desktop->main_view_stack, desktop_main_get_view(desktop->main_view));
+     view_stack_add_view(desktop->main_view_stack, dolphin_view);
++    view_stack_add_view(desktop->main_view_stack, desktop_main_get_view(desktop->main_view));
+     view_stack_add_view(
+         desktop->main_view_stack, desktop_view_locked_get_view(desktop->locked_view));
+
 diff --git a/applications/services/desktop/desktop_settings.c b/applications/services/desktop/desktop_settings.c
 index f66fded..2c90aee 100644
 --- a/applications/services/desktop/desktop_settings.c
@@ -32,26 +46,298 @@ index f66fded..2c90aee 100644
          desktop_settings_save(settings);
      }
  }
+diff --git a/applications/services/desktop/scenes/desktop_scene_main.c b/applications/services/desktop/scenes/desktop_scene_main.c
+index af01ec8..53315c7 100644
+--- a/applications/services/desktop/scenes/desktop_scene_main.c
++++ b/applications/services/desktop/scenes/desktop_scene_main.c
+@@ -105,6 +105,12 @@ bool desktop_scene_main_on_event(void* context, SceneManagerEvent event) {
+
+     if(event.type == SceneManagerEventTypeCustom) {
+         switch(event.event) {
++        case DesktopMainEventOpenUplink:
++            loader_start_detached_with_gui_error(
++                desktop->loader, "/ext/apps/Bluetooth/dedsec_uplink.fap", NULL);
++            consumed = true;
++            break;
++
+         case DesktopMainEventOpenMenu: {
+             Loader* loader = furi_record_open(RECORD_LOADER);
+             loader_show_menu(loader);
+diff --git a/applications/services/desktop/views/desktop_events.h b/applications/services/desktop/views/desktop_events.h
+index 07631df..2838daf 100644
+--- a/applications/services/desktop/views/desktop_events.h
++++ b/applications/services/desktop/views/desktop_events.h
+@@ -9,6 +9,7 @@ typedef enum {
+     DesktopMainEventOpenFavoriteRightShort,
+     DesktopMainEventOpenFavoriteRightLong,
+     DesktopMainEventOpenMenu,
++    DesktopMainEventOpenUplink,
+     DesktopMainEventOpenDebug,
+     DesktopMainEventOpenPowerOff,
+
+diff --git a/applications/services/desktop/views/desktop_view_main.c b/applications/services/desktop/views/desktop_view_main.c
+index 87f12d8..761489d 100644
+--- a/applications/services/desktop/views/desktop_view_main.c
++++ b/applications/services/desktop/views/desktop_view_main.c
+@@ -43,17 +43,47 @@ void desktop_main_set_dummy_mode_state(DesktopMainView* main_view, bool dummy_mo
+     main_view->dummy_mode = dummy_mode;
+ }
+
++/* Only the unlocked view stack contains this overlay, above its animated scene. */
++static void desktop_main_draw(Canvas* canvas, void* model) {
++    UNUSED(model);
++    const int h = canvas_height(canvas);
++    const int w = canvas_width(canvas);
++    int y = h - 13;
++    canvas_set_color(canvas, ColorBlack);
++    canvas_draw_box(canvas, 0, 14, 38, 10);
++    canvas_set_font(canvas, FontSecondary);
++    canvas_set_color(canvas, ColorWhite);
++    canvas_draw_str(canvas, 2, 22, "DEDSEC");
++    canvas_draw_line(canvas, 34, 22, 37, 19);
++    canvas_set_color(canvas, ColorBlack);
++    canvas_draw_box(canvas, 0, y, w, 13);
++    canvas_set_font(canvas, FontSecondary);
++    canvas_set_color(canvas, ColorWhite);
++    canvas_draw_str(canvas, 3, h - 3, "OK");
++    canvas_set_font(canvas, FontPrimary);
++    canvas_draw_str(canvas, 18, h - 3, "UPLINK");
++    canvas_draw_line(canvas, 64, y + 2, 60, h - 2);
++    canvas_set_font(canvas, FontSecondary);
++    canvas_draw_str_aligned(canvas, w - 2, h - 3, AlignRight, AlignBottom, "HOLD OK: MENU");
++    canvas_set_color(canvas, ColorBlack);
++}
++
+ bool desktop_main_input_callback(InputEvent* event, void* context) {
+     furi_assert(event);
+     furi_assert(context);
+
+     DesktopMainView* main_view = context;
+
++    if(event->key == InputKeyOk && (event->type == InputTypeShort || event->type == InputTypeLong)) {
++        main_view->callback(
++            event->type == InputTypeShort ? DesktopMainEventOpenUplink : DesktopMainEventOpenMenu,
++            main_view->context);
++        return true;
++    }
++
+     if(main_view->dummy_mode == false) {
+         if(event->type == InputTypeShort) {
+-            if(event->key == InputKeyOk) {
+-                main_view->callback(DesktopMainEventOpenMenu, main_view->context);
+-            } else if(event->key == InputKeyUp) {
++            if(event->key == InputKeyUp) {
+                 main_view->callback(DesktopMainEventOpenLockMenu, main_view->context);
+             } else if(event->key == InputKeyDown) {
+                 main_view->callback(DesktopMainEventOpenArchive, main_view->context);
+@@ -74,9 +104,7 @@ bool desktop_main_input_callback(InputEvent* event, void* context) {
+         }
+     } else {
+         if(event->type == InputTypeShort) {
+-            if(event->key == InputKeyOk) {
+-                main_view->callback(DesktopDummyEventOpenOk, main_view->context);
+-            } else if(event->key == InputKeyUp) {
++            if(event->key == InputKeyUp) {
+                 main_view->callback(DesktopMainEventOpenLockMenu, main_view->context);
+             } else if(event->key == InputKeyDown) {
+                 main_view->callback(DesktopDummyEventOpenDown, main_view->context);
+@@ -95,7 +123,9 @@ bool desktop_main_input_callback(InputEvent* event, void* context) {
+         }
+     }
+
+-    return true;
++    /* The animation below still receives activation presses and short Right. */
++    return event->type != InputTypePress &&
++           !(event->key == InputKeyRight && event->type == InputTypeShort);
+ }
+
+ DesktopMainView* desktop_main_alloc(void) {
+@@ -103,6 +133,7 @@ DesktopMainView* desktop_main_alloc(void) {
+
+     main_view->view = view_alloc();
+     view_set_context(main_view->view, main_view);
++    view_set_draw_callback(main_view->view, desktop_main_draw);
+     view_set_input_callback(main_view->view, desktop_main_input_callback);
+
+     main_view->poweroff_timer =
 diff --git a/applications/services/gui/modules/menu.c b/applications/services/gui/modules/menu.c
-index 5e9452b..82aa6cd 100644
+index 5e9452b..80eafc1 100644
 --- a/applications/services/gui/modules/menu.c
 +++ b/applications/services/gui/modules/menu.c
-@@ -58,8 +58,13 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
-         item = MenuItemArray_get(model->items, shift_position);
-         canvas_draw_icon_animation(canvas, 4, 47, item->icon);
-         canvas_draw_str(canvas, 22, 58, item->label);
+@@ -32,39 +32,57 @@ static void menu_process_ok(Menu* menu);
+
+ static void menu_draw_callback(Canvas* canvas, void* _model) {
+     MenuModel* model = _model;
+-
++    size_t count = MenuItemArray_size(model->items);
++    size_t current = model->position;
++    int w = canvas_width(canvas);
+     canvas_clear(canvas);
++    canvas_set_color(canvas, ColorBlack);
++    canvas_draw_box(canvas, 0, 0, w, 12);
++    canvas_set_color(canvas, ColorWhite);
++    canvas_set_font(canvas, FontPrimary);
++    canvas_draw_str(canvas, 3, 10, "DEDSEC");
++    canvas_set_font(canvas, FontSecondary);
++    canvas_draw_str(canvas, 49, 10, "/ APPS");
++    char number[12];
++    snprintf(number, sizeof(number), "%u/%u", (unsigned)(count ? current + 1 : 0), (unsigned)count);
++    canvas_draw_str_aligned(canvas, w - 3, 10, AlignRight, AlignBottom, number);
++    canvas_set_color(canvas, ColorBlack);
++    if(!count) {
++        canvas_draw_str(canvas, 4, 38, "Empty");
++        return;
++    }
+
+-    size_t position = model->position;
+-    size_t items_count = MenuItemArray_size(model->items);
+-    if(items_count) {
+-        MenuItem* item;
+-        size_t shift_position;
+-        // First line
+-        canvas_set_font(canvas, FontSecondary);
+-        shift_position = (0 + position + items_count - 1) % items_count;
+-        item = MenuItemArray_get(model->items, shift_position);
+-        canvas_draw_icon_animation(canvas, 4, 3, item->icon);
+-        canvas_draw_str(canvas, 22, 14, item->label);
+-        // Second line main
+-        canvas_set_font(canvas, FontPrimary);
+-        shift_position = (1 + position + items_count - 1) % items_count;
+-        item = MenuItemArray_get(model->items, shift_position);
+-        canvas_draw_icon_animation(canvas, 4, 25, item->icon);
+-        canvas_draw_str(canvas, 22, 36, item->label);
+-        // Third line
+-        canvas_set_font(canvas, FontSecondary);
+-        shift_position = (2 + position + items_count - 1) % items_count;
+-        item = MenuItemArray_get(model->items, shift_position);
+-        canvas_draw_icon_animation(canvas, 4, 47, item->icon);
+-        canvas_draw_str(canvas, 22, 58, item->label);
 -        // Frame and scrollbar
 -        elements_frame(canvas, 0, 21, 128 - 5, 21);
-+        // Reverse the selected row. Two stencil cuts mark its trailing edge.
-+        canvas_set_color(canvas, ColorXOR);
-+        canvas_draw_box(canvas, 0, 21, 122, 21);
+-        elements_scrollbar(canvas, position, items_count);
+-    } else {
+-        canvas_draw_str(canvas, 2, 32, "Empty");
+-        elements_scrollbar(canvas, 0, 0);
++    FuriString* label = furi_string_alloc();
++    if(count > 2) {
++        const MenuItem* previous = MenuItemArray_get(model->items, (current + count - 1) % count);
++        furi_string_set(label, previous->label);
++        elements_string_fit_width(canvas, label, w - 21);
++        canvas_draw_line(canvas, 6, 22, 8, 20);
++        canvas_draw_line(canvas, 8, 20, 10, 22);
++        canvas_draw_str(canvas, 16, 23, furi_string_get_cstr(label));
++    }
++    const MenuItem* selected = MenuItemArray_get(model->items, current);
++    canvas_draw_frame(canvas, 0, 27, w, 22);
++    canvas_draw_icon_animation(canvas, 4, 31, selected->icon);
++    canvas_draw_box(canvas, 21, 27, w - 21, 22);
++    canvas_set_color(canvas, ColorWhite);
++    canvas_set_font(canvas, FontPrimary);
++    furi_string_set(label, selected->label);
++    elements_string_fit_width(canvas, label, w - 37);
++    canvas_draw_str(canvas, 25, 42, furi_string_get_cstr(label));
++    canvas_draw_line(canvas, w - 9, 47, w - 2, 40);
++    canvas_draw_line(canvas, w - 6, 47, w - 2, 43);
++    canvas_set_color(canvas, ColorBlack);
++    canvas_set_font(canvas, FontSecondary);
++    if(count > 1) {
++        const MenuItem* next = MenuItemArray_get(model->items, (current + 1) % count);
++        furi_string_set(label, next->label);
++        elements_string_fit_width(canvas, label, w - 21);
++        canvas_draw_line(canvas, 6, 55, 8, 57);
++        canvas_draw_line(canvas, 8, 57, 10, 55);
++        canvas_draw_str(canvas, 16, 59, furi_string_get_cstr(label));
+     }
++    furi_string_free(label);
+ }
+
+ static bool menu_input_callback(InputEvent* event, void* context) {
+diff --git a/applications/services/gui/modules/submenu.c b/applications/services/gui/modules/submenu.c
+index 104044c..04e46b2 100644
+--- a/applications/services/gui/modules/submenu.c
++++ b/applications/services/gui/modules/submenu.c
+@@ -72,8 +72,17 @@ static void submenu_view_draw_callback(Canvas* canvas, void* _model) {
+     canvas_clear(canvas);
+
+     if(!furi_string_empty(model->header)) {
++        canvas_draw_box(canvas, 0, 0, canvas_width(canvas), 13);
 +        canvas_set_color(canvas, ColorWhite);
-+        canvas_draw_line(canvas, 117, 25, 121, 21);
-+        canvas_draw_line(canvas, 117, 28, 121, 24);
+         canvas_set_font(canvas, FontPrimary);
+-        canvas_draw_str(canvas, 4, 11, furi_string_get_cstr(model->header));
++        FuriString* heading = furi_string_alloc_set(model->header);
++        elements_string_fit_width(canvas, heading, canvas_width(canvas) - 21);
++        canvas_draw_str(canvas, 4, 10, furi_string_get_cstr(heading));
++        furi_string_free(heading);
++        uint8_t right = canvas_width(canvas) - 1;
++        canvas_draw_line(canvas, right - 12, 11, right - 3, 2);
++        canvas_draw_line(canvas, right - 8, 11, right, 3);
 +        canvas_set_color(canvas, ColorBlack);
-         elements_scrollbar(canvas, position, items_count);
-     } else {
-         canvas_draw_str(canvas, 2, 32, "Empty");
+     }
+
+     canvas_set_font(canvas, FontSecondary);
+@@ -87,27 +96,25 @@ static void submenu_view_draw_callback(Canvas* canvas, void* _model) {
+         uint8_t y_offset = furi_string_empty(model->header) ? 0 : 16;
+
+         if(item_position < items_on_screen) {
++            uint8_t y = y_offset + item_position * item_height;
++            canvas_set_font(canvas, position == model->position ? FontPrimary : FontSecondary);
+             if(position == model->position) {
+-                canvas_set_color(canvas, ColorBlack);
+-                elements_slightly_rounded_box(
+-                    canvas,
+-                    0,
+-                    y_offset + (item_position * item_height) + 1,
+-                    item_width,
+-                    item_height - 2);
++                canvas_draw_box(canvas, 0, y + 1, 9, 14);
++                canvas_draw_frame(canvas, 8, y + 1, item_width - 8, 14);
+                 canvas_set_color(canvas, ColorWhite);
+-            } else {
++                canvas_draw_line(canvas, 3, y + 5, 6, y + 8);
++                canvas_draw_line(canvas, 6, y + 8, 3, y + 11);
+                 canvas_set_color(canvas, ColorBlack);
+             }
+
+             FuriString* disp_str;
+             disp_str = furi_string_alloc_set(SubmenuItemArray_cref(it)->label);
+-            elements_string_fit_width(canvas, disp_str, item_width - (6 * 2));
++            elements_string_fit_width(canvas, disp_str, item_width - 17);
+
+             canvas_draw_str(
+                 canvas,
+-                6,
+-                y_offset + (item_position * item_height) + item_height - 4,
++                12,
++                y + item_height - 4,
+                 furi_string_get_cstr(disp_str));
+
+             furi_string_free(disp_str);
+diff --git a/applications/services/loader/loader_menu.c b/applications/services/loader/loader_menu.c
+index dc1b673..eed2893 100644
+--- a/applications/services/loader/loader_menu.c
++++ b/applications/services/loader/loader_menu.c
+@@ -53,6 +53,12 @@ static void loader_menu_start(const char* name) {
+     furi_record_close(RECORD_LOADER);
+ }
+
++static void loader_menu_uplink_callback(void* context, uint32_t index) {
++    UNUSED(context);
++    UNUSED(index);
++    loader_menu_start("/ext/apps/Bluetooth/dedsec_uplink.fap");
++}
++
+ static void loader_menu_apps_callback(void* context, uint32_t index) {
+     UNUSED(context);
+     const char* name = FLIPPER_APPS[index].name;
+@@ -103,6 +109,8 @@ static uint32_t loader_menu_exit(void* context) {
+ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
+     size_t i;
+
++    menu_add_item(
++        app->primary_menu, "DedSec Uplink", &A_Plugins_14, 0, loader_menu_uplink_callback, NULL);
+     for(i = 0; i < FLIPPER_EXTERNAL_APPS_COUNT; i++) {
+         menu_add_item(
+             app->primary_menu,
 diff --git a/assets/dolphin/internal/manifest.txt b/assets/dolphin/internal/manifest.txt
 index 8ae579d..53b7be9 100644
 --- a/assets/dolphin/internal/manifest.txt

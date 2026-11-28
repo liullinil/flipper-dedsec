@@ -23,11 +23,15 @@ The custom build on official firmware 1.5.1 includes the LED operator mask in fl
 The updater installs the other eight animations on the microSD. All nine share the
 same selection weight. The desktop picks a scene after roughly 30 seconds. It
 continues to show the firmware's low battery, storage and level-up animations when needed.
-The app menu highlights the current item with a reverse-video bar and two stencil cuts.
+The unlocked desktop shows a DEDSEC badge over the animation. Tap **OK** to launch
+DedSec Uplink, or hold **OK** for the main menu. The bottom strip shows both controls.
+The menu opens on **DedSec Uplink**. Above the selected application it shows the
+previous entry and below it the next one. System submenus use a dark header and a
+framed selection with a chevron.
 
 On a fresh desktop configuration, tap Left for DedSec Uplink, hold Left for NFC,
-tap Right for Infrared, and hold Right for NFC E-Ink. Existing shortcuts stay
-assigned. Change them in **Settings → Desktop → Set Quick Access Apps → Default Mode**.
+tap Right for Infrared, and hold Right for NFC E-Ink. Configure directional shortcuts
+in **Settings → Desktop → Set Quick Access Apps → Default Mode**.
 
 The firmware build consumes the committed pixel frames and animation metadata
 through [firmware_theme.py](../tools/firmware_theme.py). Rebuilding the firmware

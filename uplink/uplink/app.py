@@ -20,7 +20,6 @@ from .common import ascii_text
 from .frozen import apply_companion_update
 from .keepawake import KeepAwake
 from .link import Link
-from .rf_sync import RF_TAGS, RfSync
 from .shell import Shell
 from .session_views import SessionViews
 from .sysmon import SysMon
@@ -33,8 +32,6 @@ LOG_PATH = os.path.join(APP_DIR, "uplink.log")
 MAX_ROWS = 10
 SESSION_PERIOD = 2.0
 OUTBOX_PER_FRAME = 24   # command-output lines flushed to the Flipper per send cycle
-CLOCK_EVERY = 600       # seconds between Z| clock lines (the Flipper stamps RF events with it)
-RF_STORE = os.path.join(APP_DIR, "rf_hunter")
 GITHUB_URL = "https://github.com/liullinil/flipper-dedsec"
 UPDATE_TICK = 60       # seconds between automatic update decisions
 
@@ -60,10 +57,8 @@ class Feed:
         self.shell = None
         self.updater = Updater()
         self.updater.check_async(force=True)
-        self.rf_sync = RfSync(RF_STORE, send_clock=False)   # frame() sends Z| itself
         self.keep_awake = KeepAwake(enabled=cfg.get("keep_awake", True))
         self.blackout = None                                 # set by run_tray (needs the UI thread)
-        self.next_clock = 0.0
         self.worker = threading.Thread(target=self._command_worker, name="cmd-worker", daemon=True)
         self.worker.start()
 
@@ -106,11 +101,6 @@ class Feed:
         self.updater.check_async()
         lines += self.updater.advert()
         self.updater.auto_flipper()
-        if now >= self.next_clock:
-            # PC clock for RF timestamps: the Flipper's RTC keeps local time
-            offset = -(time.altzone if time.localtime(now).tm_isdst > 0 else time.timezone) // 60
-            lines.append(f"Z|{int(now)}|{offset}")
-            self.next_clock = now + CLOCK_EVERY
         if self.blackout is not None and self.updater.flipper_supports(1, 5, 0):
             # apps before 1.5.0 read any line starting with B as "the host is going away"
             lines.append(self.blackout.frame_line())
@@ -119,12 +109,8 @@ class Feed:
         return lines
 
     def urgent(self):
-        """Lines that go out immediately: update chunks, RF import requests, command output."""
+        """Send update chunks and command output between system-monitor frames."""
         lines = self.updater.urgent()
-        try:
-            lines += self.rf_sync.urgent_lines()
-        except Exception:
-            log.exception("RF import failed")
         with self.outbox_lock:
             for _ in range(min(OUTBOX_PER_FRAME, len(self.outbox))):
                 lines.append(self.outbox.popleft())
@@ -137,9 +123,6 @@ class Feed:
     def on_link(self, status):
         """Link status from the BLE thread."""
         up = status == "connected"
-        if up:
-            self.next_clock = 0.0   # send the clock with the first frame
-        self.rf_sync.on_link(up)
         # while the key is connected, hold the PC awake and off the lock screen (set on this,
         # the long-lived BLE thread, so the request lives across reconnects and clears when it drops)
         self.keep_awake.set_linked(up)
@@ -181,12 +164,6 @@ class Feed:
         """Flipper -> PC line (command requests). Runs on the BLE thread; keep it light."""
         parts = line.split("|")
         tag = parts[0]
-        if tag in RF_TAGS:
-            try:
-                self.rf_sync.handle_line(parts)
-            except Exception:
-                log.exception("bad RF line %r", line[:80])
-            return
         if tag in ("BO", "BB"):
             if self.blackout is not None:
                 try:
@@ -306,8 +283,7 @@ def run_tray(feed, cfg):
     state = {"status": "starting", "name": ""}
     stopping = threading.Event()
     companion = {"busy": False, "retry_at": 0.0}
-    ui = UiThread()                    # one Tk thread for the tray panel and the RF analyzer
-    analyzer = {"window": None}
+    ui = UiThread()
     firmware = {"window": None}
     scripts = {"window": None}
     demo = {"window": None}
@@ -344,23 +320,6 @@ def run_tray(feed, cfg):
         feed.shutdown()
         ui.stop()                      # closes the windows on their own thread
         icon.stop()
-
-    def open_analyzer(*_args):
-        def show():
-            from .rf_analyzer import AnalyzerWindow
-            window = analyzer["window"]
-            if window is not None and window.alive:
-                window.show()
-                return
-            analyzer["window"] = AnalyzerWindow(ui.root, RF_STORE, sync=feed.rf_sync)
-        ui.call(show)
-
-    def close_analyzer():
-        window, analyzer["window"] = analyzer["window"], None
-        if window is not None:
-            window.close()
-
-    ui.on_close(close_analyzer)
 
     def open_window(slot, window_type):
         def show():
@@ -456,9 +415,8 @@ def run_tray(feed, cfg):
         "dedsec_uplink", make_icon("#f0b400"), "DEDSEC // UPLINK",
         menu=pystray.Menu(
             pystray.MenuItem(status_text, None, enabled=False),
-            pystray.MenuItem("RF HUNTER ANALYZER…", open_analyzer, default=True),
             pystray.MenuItem("FIRMWARE OTA…", open_firmware),
-            pystray.MenuItem("BADUSB SCRIPTS…", open_scripts),
+            pystray.MenuItem("BADUSB SCRIPTS…", open_scripts, default=True),
             pystray.MenuItem("PAIRING DEMO…", open_pairing_demo),
             pystray.MenuItem("BLACKOUT NOW", blackout_now),
             pystray.MenuItem(auto_label, toggle_auto, checked=lambda _i: blackout.auto_enabled),
@@ -471,12 +429,6 @@ def run_tray(feed, cfg):
         c = feed.counts()
         updater = feed.updater
         line = f"CODEX {c['X']}   CLAUDE {c['C']}"
-        try:
-            rf = feed.rf_sync.status()
-            if rf.get("pending") is not None:
-                line += f"   RF {rf['pending']} waiting"
-        except Exception:
-            pass
         flipper = f"v{updater.flipper_version}" if updater.flipper_version else "-"
         lines = [(line, "#7595a0"),
                  (f"COMPANION v{COMPANION_VERSION}   FLIPPER {flipper}", "#4d6b75")]
@@ -490,10 +442,9 @@ def run_tray(feed, cfg):
 
     def panel_items():
         return [
-            {"label": "RF HUNTER ANALYZER", "action": open_analyzer, "style": "accent"},
             {"label": "FIRMWARE OTA…", "action": open_firmware, "style": "accent"},
-              {"label": "BADUSB SCRIPTS…", "action": open_scripts},
-              {"label": "PAIRING DEMO…", "action": open_pairing_demo},
+            {"label": "BADUSB SCRIPTS…", "action": open_scripts},
+            {"label": "PAIRING DEMO…", "action": open_pairing_demo},
             {"label": "BLACKOUT NOW", "action": blackout_now, "style": "accent"},
             {"label": auto_label(), "action": toggle_auto},
             {"label": "CHANGE BLACKOUT PIN" if blackout.pin_set() else "SET BLACKOUT PIN",

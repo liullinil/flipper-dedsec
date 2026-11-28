@@ -12,15 +12,12 @@
  *     B                                        host is going away
  *     BO|active|auto                           Blackout: the PC's lock screen is up (1) or not,
  *                                              auto-blackout on link loss 0 off / 1 arming / 2 armed
- *     Z|utc_unix|tz_minutes                    PC clock (RF timestamps)
- *     RL|cursor  RR|id|offset  RA|id|size|crc  RF journal import (see rf_engine.h)
  *   Flipper -> PC (TX notify char):
  *     C|seq|command                            run this command
  *     K|seq                                    cancel the running command
  *     T|seq|text                               send text to a running command's stdin
  *     BO|1 / BO|0                              Blackout the PC / restore it (SYS tab, OK)
  *     BB                                       the app is closing on purpose (no auto-blackout)
- *     R|pending|stored|free_kb|state|errors    RF journal status; RI/RE/RD/RK/RX answer RL/RR/RA
  * state: W working, A needs approval, I your turn, S idle, E error.
  * OTA (N/UB/UD/UE, V/U/UA) is described in uplink_ota.h.
  */
@@ -42,7 +39,6 @@
 #include "dedsec_uplink_icons.h"
 #include "uplink_fonts.h"
 #include "uplink_ota.h"
-#include "rf_engine.h"
 #include <loader/loader.h>
 #include <furi_hal_rtc.h>
 #include <datetime/datetime.h>
@@ -60,11 +56,8 @@
 #define CMD_INPUT    200
 
 enum { ViewMain = 0, ViewKeyboard, ViewSettings };
-enum { EvRx = 1, EvTick, EvRf, EvRfTx };
+enum { EvRx = 1, EvTick };
 
-#define RF_STATUS_TICKS (10 * 4) // R| status line to the PC every 10 s
-#define RF_REMIND_TICKS (4 * 4) // LED reminder of RF events nobody has looked at, every 4 s
-#define RF_TX_BUF       2048
 #define BLACKOUT_ASK_TICKS  (3 * 4) // "BLACKOUT PC?" waits this long for a second OK
 #define BLACKOUT_SENT_TICKS (10 * 4) // "sent, waiting for the PC" shown this long at most
 
@@ -169,20 +162,7 @@ typedef struct {
     uint32_t blackout_ask; // OK pressed once on SYS: a second OK until this tick confirms
     uint32_t blackout_sent; // BO|1 or BO|0 sent at this tick, waiting for the PC (0 = none)
 
-    // RF Hunter (the engine has its own thread; these are app-thread copies)
-    RfEngine* rf;
-    RfStatus rf_status; // snapshot for drawing, refreshed on EvRf and every tick
-    FuriStreamBuffer* rf_tx; // reply lines from the engine thread, sent by the app thread
-    char rf_line[256];
-    uint16_t rf_line_len;
-    uint32_t rf_status_tick; // last R| line sent to the PC
-    uint32_t rf_status_listed; // listed count in that line
-    uint32_t rf_status_carry; // carried count in that line
-    // At most one EvRf and one EvRfTx wait in the dispatcher queue: posting blocks when the
-    // queue is full, and after view_dispatcher_run returns nobody drains it any more.
-    volatile bool rf_event_posted;
-    volatile bool rf_tx_posted;
-    volatile bool rf_closing; // set when the dispatcher has stopped (also stops EvRx posts)
+    volatile bool closing; // no new callbacks after the dispatcher stops
     volatile bool rx_posted;
 
     char line[LINE_MAX];
@@ -196,9 +176,6 @@ typedef struct {
 static void uplink_send(App* app, const char* line);
 static void send_version(App* app);
 static void ota_request(App* app);
-static void rf_request(App* app, const char* line);
-static void rf_clock(App* app, uint32_t utc);
-static void rf_send_status(App* app);
 static void build_settings(App* app);
 
 /* ------------------------------------------------------------------ theme */
@@ -679,10 +656,6 @@ static Kind kind_of(const char* s) {
 }
 
 static void parse_line(App* app, char* line) {
-    if(line[0] == 'R' && line[1] && line[2] == '|') {
-        rf_request(app, line); // RL / RR / RA: the RF engine answers on its own thread
-        return;
-    }
     char* f[12];
     int n = split(line, f, 12);
     switch(f[0][0]) {
@@ -813,9 +786,6 @@ static void parse_line(App* app, char* line) {
             app->host_closed = true;
         }
         break;
-    case 'Z':
-        if(n >= 2) rf_clock(app, strtoul(f[1], NULL, 10));
-        break;
     default:
         break;
     }
@@ -832,7 +802,6 @@ static void drain_rx(App* app) {
             app->host_closed = false;
             uplink_notify(app, NotifyLink);
             send_version(app);
-            rf_send_status(app);
         }
         for(size_t i = 0; i < got; i++) {
             char ch = buf[i];
@@ -885,143 +854,11 @@ static void ota_request(App* app) {
     uplink_send(app, line);
 }
 
-/* ------------------------------------------------------------------ RF Hunter glue
- * The engine (rf_engine.c) runs its own thread. Its reply lines come back through a stream
- * buffer and are sent from this thread; its status is copied into app->rf_status. */
-static void rf_reply_callback(const char* line, void* context) {
-    App* app = context;
-    size_t n = strlen(line);
-    // a reply that does not fit is dropped: the PC asks again after its timeout
-    if(app->rf_closing || furi_stream_buffer_spaces_available(app->rf_tx) < n + 1) return;
-    furi_stream_buffer_send(app->rf_tx, line, n, 0);
-    furi_stream_buffer_send(app->rf_tx, "\n", 1, 0);
-    if(!app->rf_tx_posted) {
-        app->rf_tx_posted = true;
-        view_dispatcher_send_custom_event(app->views, EvRfTx);
-    }
-}
-
-static void rf_changed_callback(void* context) {
-    App* app = context;
-    if(app->rf_closing || app->rf_event_posted) return;
-    app->rf_event_posted = true;
-    view_dispatcher_send_custom_event(app->views, EvRf);
-}
-
-static void rf_apply_config(App* app) {
-    if(!app->rf) return;
-    const UplinkSettings* s = &app->settings;
-    RfConfig cfg = {
-        .band = s->rf_band,
-        .rssi_threshold_dbm = s->rf_rssi,
-        .dwell_ms = s->rf_dwell_ms,
-        .capture_ms = s->rf_capture_ms,
-        .silence_us = 8000,
-        .feedback = s->rf_feedback,
-        .geiger = s->rf_geiger,
-        .keep_uploaded = s->rf_keep,
-        .tz_offset_minutes = s->rf_tz,
-    };
-    rf_engine_configure(app->rf, &cfg);
-}
-
-/* the engine exists while the RF tab is enabled, so the PC can import records at any time */
-static void rf_lifecycle(App* app) {
-    bool wanted = false;
-    for(uint8_t i = 0; i < app->tab_count; i++)
-        if(app->tabs[i] == ScreenRf) wanted = true;
-    if(wanted && !app->rf) {
-        app->rf = rf_engine_alloc(rf_reply_callback, rf_changed_callback, app);
-        rf_apply_config(app);
-        if(app->settings.rf_autostart) rf_engine_start(app->rf);
-    } else if(!wanted && app->rf) {
-        rf_engine_free(app->rf);
-        app->rf = NULL;
-        memset(&app->rf_status, 0, sizeof(app->rf_status));
-    }
-}
-
-static void rf_send_status(App* app) {
-    if(!app->rf || !app->link) return;
-    char line[64];
-    rf_engine_status_line(app->rf, line, sizeof(line));
-    uplink_send(app, line);
-    app->rf_status_tick = app->tick;
-    app->rf_status_listed = app->rf_status.listed;
-    app->rf_status_carry = app->rf_status.carry;
-}
-
-static void rf_refresh_status(App* app) {
-    if(!app->rf) return;
-    rf_engine_get_status(app->rf, &app->rf_status);
-    if(app->rf_status.unseen && app->tabs[app->tab_index] == ScreenRf && !app->alert)
-        rf_engine_mark_seen(app->rf); // the user is looking at the RF tab
-    if(app->link && (app->rf_status.listed != app->rf_status_listed ||
-                     app->rf_status.carry != app->rf_status_carry ||
-                     app->tick - app->rf_status_tick > RF_STATUS_TICKS))
-        rf_send_status(app);
-}
-
-/* Like the missed-call light of a phone: while RF events wait to be looked at, a short cyan blink
- * every few seconds (with "RF vibrate on signal"); opening the RF tab stops it. */
-static const NotificationSequence rf_remind_sequence = {
-    &message_green_255,
-    &message_blue_255,
-    &message_delay_25,
-    &message_green_0,
-    &message_blue_0,
-    NULL,
-};
-
-static void rf_remind(App* app) {
-    if(!app->rf || !app->rf_status.unseen || !app->settings.rf_feedback) return;
-    if(app->tick % RF_REMIND_TICKS) return;
-    notification_message(app->notifications, &rf_remind_sequence);
-}
-
-static void rf_request(App* app, const char* line) {
-    if(!app->rf || !app->settings.rf_sync) {
-        uplink_send(app, "RX|off|RF sync is off on the Flipper");
-        return;
-    }
-    rf_engine_request(app->rf, line);
-}
-
-static void rf_drain_tx(App* app) {
-    uint8_t buf[64];
-    size_t got;
-    while((got = furi_stream_buffer_receive(app->rf_tx, buf, sizeof(buf), 0)) > 0) {
-        for(size_t i = 0; i < got; i++) {
-            char ch = buf[i];
-            if(ch == '\n') {
-                app->rf_line[app->rf_line_len] = 0;
-                if(app->rf_line_len) uplink_send(app, app->rf_line);
-                app->rf_line_len = 0;
-            } else if(app->rf_line_len < sizeof(app->rf_line) - 1) {
-                app->rf_line[app->rf_line_len++] = ch;
-            }
-        }
-    }
-}
-
-/* Z|utc: the PC's clock. Our RTC keeps local time; the difference turns RF timestamps into
- * UTC and is saved, so records stay right when the PC is away. */
-static void rf_clock(App* app, uint32_t utc) {
-    if(utc < 1600000000u) return;
-    int64_t diff = (int64_t)furi_hal_rtc_get_timestamp() - (int64_t)utc;
-    int32_t minutes = (int32_t)((diff + (diff >= 0 ? 30 : -30)) / 60);
-    if(minutes < -14 * 60 || minutes > 14 * 60) return; // the RTC is not set: keep what we had
-    if(minutes == app->settings.rf_tz) return;
-    app->settings.rf_tz = (int16_t)minutes;
-    uplink_settings_save(&app->settings);
-    rf_apply_config(app);
-}
-
 static void uplink_rx_callback(const uint8_t* data, uint16_t size, void* context) {
     App* app = context;
     furi_stream_buffer_send(app->rx, data, size, 0);
     // one pending EvRx is enough (drain_rx empties the buffer); never block the BLE thread
-    if(!app->rx_posted && !app->rf_closing) {
+    if(!app->rx_posted && !app->closing) {
         app->rx_posted = true;
         view_dispatcher_send_custom_event(app->views, EvRx);
     }
@@ -1042,7 +879,6 @@ static bool narrow(Canvas* c) {
 static bool tab_attention(App* app, ScreenId sid) {
     if(sid == ScreenCodex || sid == ScreenClaude) return list_attention(app, screen_kind(sid));
     if(sid == ScreenCmd) return app->cmd.unseen || app->cmd.running;
-    if(sid == ScreenRf) return app->rf_status.unseen || app->rf_status.storage_full;
     return false;
 }
 
@@ -1058,7 +894,7 @@ static void draw_link_bars(Canvas* c, App* app, int x) {
     }
 }
 
-static const char* const tab_label[ScreenIdCount] = {"SYS", "CDX", "CLD", "CMD", "", "RF"};
+static const char* const tab_label[ScreenIdCount] = {"SYS", "CDX", "CLD", "CMD", ""};
 
 static void draw_header(Canvas* c, App* app) {
     int W = canvas_width(c);
@@ -1591,7 +1427,7 @@ static void draw_ota(Canvas* c, App* app) {
 }
 
 /* Drawn below the tab bar (the header is always up now) while the PC is away: the hood, the state
- * and the BLE name, plus a reminder that the RF tab works without the PC. */
+ * and the BLE name used during pairing. */
 static void draw_offline(Canvas* c, App* app) {
     int W = canvas_width(c), H = canvas_height(c);
     bool n = narrow(c);
@@ -1606,8 +1442,8 @@ static void draw_offline(Canvas* c, App* app) {
         canvas_draw_str_aligned(c, W / 2, y + 30, AlignCenter, AlignTop, UPLINK_NAME_PREFIX);
         canvas_draw_str_aligned(c, W / 2, y + 39, AlignCenter, AlignTop, furi_hal_version_get_name_ptr());
         canvas_draw_line(c, 6, y + 51, W - 6, y + 51);
-        canvas_draw_str_aligned(c, W / 2, y + 54, AlignCenter, AlignTop, "RF HUNTER");
-        canvas_draw_str_aligned(c, W / 2, y + 63, AlignCenter, AlignTop, "WORKS HERE");
+        canvas_draw_str_aligned(c, W / 2, y + 54, AlignCenter, AlignTop, "HOLD OK");
+        canvas_draw_str_aligned(c, W / 2, y + 63, AlignCenter, AlignTop, "SETTINGS");
     } else {
         char name[32];
         snprintf(name, sizeof(name), "%s %s", UPLINK_NAME_PREFIX, furi_hal_version_get_name_ptr());
@@ -1616,7 +1452,7 @@ static void draw_offline(Canvas* c, App* app) {
         canvas_draw_str_aligned(c, 32, 24, AlignLeft, AlignTop, "BLE name:");
         canvas_draw_str_aligned(c, 32, 33, AlignLeft, AlignTop, name);
         canvas_draw_line(c, 6, H - 21, W - 6, H - 21);
-        canvas_draw_str_aligned(c, W / 2, H - 18, AlignCenter, AlignTop, "RF HUNTER WORKS OFFLINE");
+        canvas_draw_str_aligned(c, W / 2, H - 18, AlignCenter, AlignTop, "HOLD OK FOR SETTINGS");
     }
     int span = W - 16;
     int pos = (app->tick * 3) % (span * 2);
@@ -1676,341 +1512,6 @@ static void draw_blackout(Canvas* c, App* app) {
     if(l2[0][0]) canvas_draw_str_aligned(c, W / 2, y + 1, AlignCenter, AlignTop, first_fit(c, pw - 4, l2, 3));
 }
 
-/* ------------------------------------------------------------------ RF tab */
-static const char* const rf_mode_names[RfModeCount] = {"SCOUT", "CAPTURE", "FOLLOW", "NFC"};
-
-static void fmt_mhz(char* out, size_t size, uint32_t hz) {
-    snprintf(
-        out, size, "%lu.%02lu", (unsigned long)(hz / 1000000), (unsigned long)(hz / 10000 % 100));
-}
-
-static void fmt_kb(char* out, size_t size, uint32_t kb) {
-    if(kb >= 1024 * 1024)
-        snprintf(
-            out,
-            size,
-            "%lu.%luG",
-            (unsigned long)(kb / 1048576),
-            (unsigned long)(kb % 1048576 * 10 / 1048576));
-    else if(kb >= 1024)
-        snprintf(out, size, "%luM", (unsigned long)(kb / 1024));
-    else
-        snprintf(out, size, "%luK", (unsigned long)kb);
-}
-
-/* local wall-clock time of a UTC instant (the offset is what the PC told us) */
-static void fmt_clock(char* out, size_t size, uint32_t utc, int16_t tz_minutes) {
-    DateTime dt;
-    int64_t local = (int64_t)utc + (int64_t)tz_minutes * 60;
-    datetime_timestamp_to_datetime((uint32_t)(local > 0 ? local : 0), &dt);
-    snprintf(out, size, "%02u:%02u:%02u", dt.hour, dt.minute, dt.second);
-}
-
-/* dBm -> x within a bar w wide, -100 at the left, -30 at the right */
-static int rssi_px(int16_t dbm, int w) {
-    int v = dbm < -100 ? -100 : (dbm > -30 ? -30 : dbm);
-    return (v + 100) * (w - 1) / 70;
-}
-
-/* a 9x10 speaker, with sound waves while it clicks */
-static void draw_speaker(Canvas* c, int x, int y, bool loud) {
-    canvas_draw_box(c, x, y + 3, 2, 4);
-    canvas_draw_line(c, x + 2, y + 3, x + 5, y);
-    canvas_draw_line(c, x + 2, y + 6, x + 5, y + 9);
-    canvas_draw_line(c, x + 5, y, x + 5, y + 9);
-    if(loud) {
-        canvas_draw_dot(c, x + 7, y + 2);
-        canvas_draw_dot(c, x + 8, y + 4);
-        canvas_draw_dot(c, x + 8, y + 5);
-        canvas_draw_dot(c, x + 7, y + 7);
-    }
-}
-
-/* -100..-30 dBm bar: the live level fills it, the peak is a notch, the noise floor a dotted
- * mark under it */
-static void draw_rssi_bar(Canvas* c, const RfStatus* s, int x, int y, int w) {
-    canvas_draw_frame(c, x, y, w, 7);
-    int fill = rssi_px(s->live_rssi_dbm, w - 2);
-    if(fill > 0) canvas_draw_box(c, x + 1, y + 1, fill, 5);
-    int px = x + 1 + rssi_px(s->peak_rssi_dbm, w - 2);
-    canvas_set_color(c, ColorXOR);
-    canvas_draw_line(c, px, y - 2, px, y + 8);
-    fg(c);
-    if(s->floor_dbm) {
-        int fx = x + 1 + rssi_px(s->floor_dbm, w - 2);
-        canvas_draw_dot(c, fx, y + 8);
-        canvas_draw_dot(c, fx - 1, y + 9);
-        canvas_draw_dot(c, fx + 1, y + 9);
-    }
-}
-
-/* Follow: the Geiger counter.  The live RSSI big, the peak and the noise floor, the bar, the
- * speaker while it clicks, and what is being followed (the first signal becomes the profile). */
-static void draw_rf_geiger(Canvas* c, App* app, int y) {
-    int W = canvas_width(c), H = canvas_height(c);
-    bool n = narrow(c);
-    const RfStatus* s = &app->rf_status;
-    const TextFont* tf = text_font(app);
-    int line = tf->line;
-    char num[8], peak[16], noise[16], followed[80], problem[32] = "";
-    snprintf(num, sizeof(num), "%d", s->live_rssi_dbm);
-    snprintf(peak, sizeof(peak), "PEAK %d", s->peak_rssi_dbm);
-    snprintf(noise, sizeof(noise), "NOISE %d", s->floor_dbm);
-    if(s->follow_valid) {
-        // "KeeLoq 0ABCDEF btn 2": the protocol name and the identity, the bits and "sn" dropped
-        char name[20];
-        snprintf(name, sizeof(name), "%s", s->follow_label);
-        char* sp = strrchr(name, ' ');
-        if(sp && sp[1] >= '0' && sp[1] <= '9') *sp = 0;
-        const char* info = s->last_info;
-        if(strncmp(info, "sn ", 3) == 0) info += 3;
-        snprintf(followed, sizeof(followed), "%s %s", name, info);
-    } else {
-        snprintf(followed, sizeof(followed), "first signal = profile");
-    }
-    if(s->storage_full)
-        snprintf(problem, sizeof(problem), "SD FULL: IMPORT ON PC");
-    else if(s->errors)
-        snprintf(problem, sizeof(problem), "WRITE ERRORS: %lu", (unsigned long)s->errors);
-    // the big number sits on a baseline 17 px below y (FontBigNumbers digits are 16 px tall)
-    canvas_set_font(c, FontBigNumbers);
-    int nw = canvas_string_width(c, num);
-    canvas_draw_str_aligned(c, n ? 1 : 2, y + 17, AlignLeft, AlignBottom, num);
-    font_text(c, app);
-    int rw = MAX(text_width(c, peak), text_width(c, noise));
-    int rx = W - 2 - rw;
-    int ux = (n ? 1 : 2) + nw + 3; // where the unit goes
-    if(n || ux + text_width(c, "dBm") + 2 <= rx)
-        canvas_draw_str_aligned(c, ux, y + 17, AlignLeft, AlignBottom, "dBm");
-    if(n) {
-        int yy = y + 20;
-        canvas_draw_str_aligned(c, 1, yy, AlignLeft, AlignTop, peak);
-        if(s->geiger_sound && text_width(c, peak) + 12 <= W) draw_speaker(c, W - 10, yy, true);
-        yy += line;
-        canvas_draw_str_aligned(c, 1, yy, AlignLeft, AlignTop, noise);
-        yy += line + 3;
-        draw_rssi_bar(c, s, 1, yy, W - 2);
-        yy += 12;
-        if(problem[0]) {
-            draw_str_fit(c, 1, yy, problem, W - 2);
-        } else {
-            draw_str_fit(c, 1, yy, s->follow_valid ? s->follow_label : "first signal", W - 2);
-            yy += line;
-            if(yy + line <= H - line)
-                draw_str_fit(c, 1, yy, s->follow_valid ? s->last_info : "= profile", W - 2);
-        }
-        canvas_draw_str_aligned(c, 1, H - line, AlignLeft, AlignTop, "OK: stop");
-        return;
-    }
-    canvas_draw_str_aligned(c, rx, y, AlignLeft, AlignTop, peak);
-    canvas_draw_str_aligned(c, rx, y + line, AlignLeft, AlignTop, noise);
-    int sx = ux + text_width(c, "dBm") + 6;
-    if(s->geiger_sound && sx + 10 < rx) draw_speaker(c, sx, y + 4, true);
-    int fy = H - line;
-    int by = MIN(y + 21, fy - 11);
-    draw_rssi_bar(c, s, 2, by, W - 4);
-    draw_str_fit(c, 2, fy, problem[0] ? problem : followed, W - 3);
-}
-
-static void draw_rf(Canvas* c, App* app) {
-    int W = canvas_width(c), H = canvas_height(c);
-    bool n = narrow(c);
-    const RfStatus* s = &app->rf_status;
-    const TextFont* tf = text_font(app);
-    int cap = tf->cap, line = tf->line;
-    if(!app->rf) {
-        draw_message(c, app, "RF engine unavailable");
-        return;
-    }
-    font_text(c, app);
-    // mode in a lit box; the receiver state right of it (under it when narrow) with a
-    // blinking dot while it listens
-    char a[16], state[24];
-    const char* mode = rf_mode_names[s->mode < RfModeCount ? s->mode : 0];
-    int bh = cap + 3;
-    canvas_draw_box(c, 1, 12, text_width(c, mode) + 6, bh);
-    bg(c);
-    canvas_draw_str_aligned(c, 4, 14, AlignLeft, AlignTop, mode);
-    fg(c);
-    if(!s->running)
-        snprintf(state, sizeof(state), "OFF");
-    else if(s->mode == RfModeNfc)
-        snprintf(state, sizeof(state), s->nfc_field ? "FIELD!" : "LISTEN");
-    else {
-        fmt_mhz(a, sizeof(a), s->frequency_hz);
-        snprintf(state, sizeof(state), "RX %s", a);
-    }
-    int sy = n ? 12 + bh + 2 : 14;
-    canvas_draw_str_aligned(c, W - 1, sy, AlignRight, AlignTop, state);
-    if(s->running && (app->tick & 2))
-        canvas_draw_disc(c, W - text_width(c, state) - 5, sy + cap / 2, 2);
-    int y = n ? sy + line + 1 : 12 + bh + 2;
-    if(s->mode == RfModeFollow && s->running) {
-        draw_rf_geiger(c, app, y);
-        return;
-    }
-
-    // counters: two columns (one when narrow), long labels where they fit next to the value
-    static const char* const full[4] = {"EVENTS", "FAMILIES", "PENDING", "SD FREE"};
-    static const char* const brief[4] = {"EVT", "FAM", "PEND", "SD"};
-    char v[4][16];
-    snprintf(v[0], sizeof(v[0]), "%lu", (unsigned long)s->events);
-    snprintf(v[1], sizeof(v[1]), "%lu", (unsigned long)s->families);
-    snprintf(v[2], sizeof(v[2]), "%lu", (unsigned long)(s->pending + s->carry));
-    fmt_kb(v[3], sizeof(v[3]), s->free_kb);
-    for(int i = 0; i < 4; i++) {
-        int x = n ? 1 : (i % 2 ? W / 2 + 3 : 2);
-        int right = n ? W - 1 : (i % 2 ? W - 1 : W / 2 - 3);
-        int yy = y + (n ? i : i / 2) * line;
-        int room = right - x - text_width(c, v[i]) - 3;
-        canvas_draw_str_aligned(
-            c, x, yy, AlignLeft, AlignTop, text_width(c, full[i]) <= room ? full[i] : brief[i]);
-        canvas_draw_str_aligned(c, right, yy, AlignRight, AlignTop, v[i]);
-    }
-    y += (n ? 4 : 2) * line;
-    canvas_draw_line(c, 0, y, W, y);
-    y += 2;
-
-    // the last event: time, frequency (or NFC), level or Follow match
-    char when[12] = "", hm[8] = "", where[12] = "", tail[12] = "", tail_short[12] = "";
-    if(s->last_unix) {
-        fmt_clock(when, sizeof(when), s->last_unix, app->settings.rf_tz);
-        snprintf(hm, sizeof(hm), "%.5s", when);
-        if(s->last_frequency_hz)
-            fmt_mhz(where, sizeof(where), s->last_frequency_hz);
-        else
-            snprintf(where, sizeof(where), "NFC");
-        if(s->mode == RfModeFollow && s->follow_valid) {
-            snprintf(tail, sizeof(tail), "%u%%", s->last_similarity);
-            snprintf(tail_short, sizeof(tail_short), "%s", tail);
-        } else if(s->last_frequency_hz) {
-            snprintf(tail, sizeof(tail), "%ddB", s->last_rssi_dbm);
-            snprintf(tail_short, sizeof(tail_short), "%d", s->last_rssi_dbm);
-        }
-    }
-    const char* sp = tail[0] ? " " : "";
-    // a problem replaces the key hints
-    char problem[32] = "", problem_short[16] = "";
-    if(s->storage_full) {
-        snprintf(problem, sizeof(problem), "SD FULL: IMPORT ON PC");
-        snprintf(problem_short, sizeof(problem_short), "SD FULL");
-    } else if(s->errors) {
-        snprintf(problem, sizeof(problem), "WRITE ERRORS: %lu", (unsigned long)s->errors);
-        snprintf(problem_short, sizeof(problem_short), "ERRORS %lu", (unsigned long)s->errors);
-    }
-    const char* problems[2] = {problem, problem_short};
-    int bar = cap + 4; // the problem bar
-    const char* ok = s->running ? "OK: stop" : "OK: start";
-
-    if(!n) {
-        // one line for the event, one for the hints or the problem; the problem wins over the
-        // event, the event over the hints
-        int foot = problem[0] ? bar : line;
-        bool both = y + line + foot <= H;
-        if(both || !problem[0]) {
-            char l1[64], l2[56], l3[48], l4[32];
-            if(s->last_unix && s->last_label[0]) {
-                // "LAST 12:41 KeeLoq 66b -63dB": what it was, then how strong
-                snprintf(l1, sizeof(l1), "LAST %s %s%s%s", hm, s->last_label, sp, tail);
-                snprintf(l2, sizeof(l2), "%s %s%s%s", hm, s->last_label, sp, tail);
-                snprintf(l3, sizeof(l3), "%s %s", hm, s->last_label);
-                snprintf(l4, sizeof(l4), "%s", s->last_label);
-            } else if(s->last_unix) {
-                snprintf(l1, sizeof(l1), "LAST %s %s%s%s", when, where, sp, tail);
-                snprintf(l2, sizeof(l2), "%s %s%s%s", when, where, sp, tail);
-                snprintf(l3, sizeof(l3), "%s %s%s%s", hm, where, sp, tail);
-                snprintf(l4, sizeof(l4), "%s %s", hm, where);
-            } else {
-                snprintf(l1, sizeof(l1), "LAST: no events yet");
-                snprintf(l2, sizeof(l2), "no events yet");
-                snprintf(l3, sizeof(l3), "no events");
-                snprintf(l4, sizeof(l4), "-");
-            }
-            const char* last[4] = {l1, l2, l3, l4};
-            canvas_draw_str_aligned(c, 2, y, AlignLeft, AlignTop, first_fit(c, W - 3, last, 4));
-        }
-        if(both || problem[0]) {
-            if(problem[0]) {
-                canvas_draw_box(c, 0, H - bar, W, bar);
-                bg(c);
-                canvas_draw_str_aligned(
-                    c, W / 2, H - bar + 2, AlignCenter, AlignTop, first_fit(c, W - 4, problems, 2));
-                fg(c);
-            } else if(s->last_unix && s->last_info[0]) {
-                // the decode of the last event ("sn 0ABCDEF btn 2") takes the hint line
-                char info[48];
-                snprintf(info, sizeof(info), "%s%s", s->last_info, s->last_rolling ? " ~" : "");
-                draw_str_fit(c, 2, H - line, info, W - 3);
-            } else {
-                char h1[32], h2[32];
-                snprintf(h1, sizeof(h1), "%s   UP/DN: mode", ok);
-                snprintf(h2, sizeof(h2), "%s UP/DN:mode", ok);
-                const char* hints[3] = {h1, h2, ok};
-                canvas_draw_str_aligned(c, 2, H - line, AlignLeft, AlignTop, first_fit(c, W - 3, hints, 3));
-            }
-        }
-        return;
-    }
-
-    // narrow: "LAST EVENT", time, frequency + level, then two hint rows or the problem bar;
-    // when it does not fit, the label goes first, then the hints
-    const char* rows[6];
-    int count = 0;
-    char wt[24], wt2[24];
-    rows[count++] = text_width(c, "LAST EVENT") <= W - 2 ? "LAST EVENT" : "LAST";
-    char label_short[20];
-    if(s->last_unix && s->last_label[0]) {
-        rows[count++] = when;
-        snprintf(label_short, sizeof(label_short), "%s", s->last_label);
-        char* sp = strrchr(label_short, ' ');
-        if(sp && text_width(c, s->last_label) > W - 2) *sp = 0;
-        rows[count++] = label_short;
-        snprintf(wt, sizeof(wt), "%s%s%s", where, sp, tail);
-        snprintf(wt2, sizeof(wt2), "%s%s%s", where, sp, tail_short);
-        rows[count++] = text_width(c, wt) <= W - 2 ? wt : wt2;
-        if(s->last_info[0]) rows[count++] = s->last_info;
-    } else if(s->last_unix) {
-        rows[count++] = when;
-        snprintf(wt, sizeof(wt), "%s%s%s", where, sp, tail);
-        snprintf(wt2, sizeof(wt2), "%s%s%s", where, sp, tail_short);
-        if(text_width(c, wt) <= W - 2)
-            rows[count++] = wt;
-        else if(text_width(c, wt2) <= W - 2)
-            rows[count++] = wt2;
-        else {
-            rows[count++] = where;
-            if(tail[0]) rows[count++] = tail;
-        }
-    } else {
-        rows[count++] = "none yet";
-    }
-    int first = 0, hints = problem[0] ? 0 : 2;
-    int foot = problem[0] ? bar : hints * line;
-    while(y + (count - first) * line + foot > H) {
-        if(first == 0 && count > 2)
-            first = 1;
-        else if(hints > 0)
-            foot = --hints * line;
-        else
-            break;
-    }
-    for(int i = first; i < count && y + line <= H - foot; i++, y += line)
-        draw_str_fit(c, 1, y, rows[i], W - 2);
-    if(problem[0]) {
-        canvas_draw_box(c, 0, H - bar, W, bar);
-        bg(c);
-        canvas_draw_str_aligned(
-            c, W / 2, H - bar + 2, AlignCenter, AlignTop, first_fit(c, W - 4, problems, 2));
-        fg(c);
-    } else {
-        static const char* const mode_hint[2] = {"UP/DN: mode", "UP/DN"};
-        if(hints == 2)
-            canvas_draw_str_aligned(
-                c, 1, H - 2 * line, AlignLeft, AlignTop, first_fit(c, W - 2, mode_hint, 2));
-        if(hints >= 1) canvas_draw_str_aligned(c, 1, H - line, AlignLeft, AlignTop, ok);
-    }
-}
-
 static void main_draw(Canvas* c, void* model) {
     MainModel* m = model;
     App* app = m->app;
@@ -2018,19 +1519,14 @@ static void main_draw(Canvas* c, void* model) {
     canvas_clear(c);
     fg(c);
     ScreenId screen = current_screen(app);
-    // RF Hunter listens without the PC, so its tab stays live even with no link; the other tabs
-    // need the host and show the waiting screen. The tab bar is drawn either way, so you can still
-    // reach RF and the settings (Right on the last tab, or holding OK) without a connection.
-    bool offline = (!app->link || app->host_closed) && screen != ScreenRf;
+    bool offline = !app->link || app->host_closed;
     draw_header(c, app);
     if(offline)
         draw_offline(c, app);
     else if(screen == ScreenSys) {
         draw_sys(c, app);
         draw_blackout(c, app);
-    } else if(screen == ScreenRf)
-        draw_rf(c, app);
-    else if(screen == ScreenCmd)
+    } else if(screen == ScreenCmd)
         draw_cmd(c, app);
     else if(app->detail)
         draw_detail(c, app, screen_kind(screen));
@@ -2150,11 +1646,7 @@ static bool main_input(InputEvent* in, void* context) {
         app->tab_index++;
         break;
     case InputKeyUp:
-        if(screen == ScreenRf && app->rf) {
-            rf_engine_set_mode(
-                app->rf, (RfMode)((app->rf_status.mode + RfModeCount - 1) % RfModeCount));
-            rf_refresh_status(app);
-        } else if(screen == ScreenCmd) {
+        if(screen == ScreenCmd) {
             if(app->cmd.scroll < app->cmd.count - 1) app->cmd.scroll++;
         } else if((screen == ScreenCodex || screen == ScreenClaude) && !app->detail) {
             List* l = &app->lists[screen_kind(screen)];
@@ -2165,10 +1657,7 @@ static bool main_input(InputEvent* in, void* context) {
         }
         break;
     case InputKeyDown:
-        if(screen == ScreenRf && app->rf) {
-            rf_engine_set_mode(app->rf, (RfMode)((app->rf_status.mode + 1) % RfModeCount));
-            rf_refresh_status(app);
-        } else if(screen == ScreenCmd) {
+        if(screen == ScreenCmd) {
             if(app->cmd.scroll > 0) app->cmd.scroll--;
         } else if((screen == ScreenCodex || screen == ScreenClaude) && !app->detail) {
             List* l = &app->lists[screen_kind(screen)];
@@ -2191,12 +1680,6 @@ static bool main_input(InputEvent* in, void* context) {
             } else {
                 app->blackout_ask = app->tick + BLACKOUT_ASK_TICKS;
             }
-        } else if(screen == ScreenRf && app->rf) {
-            if(app->rf_status.running)
-                rf_engine_stop(app->rf);
-            else
-                rf_engine_start(app->rf);
-            rf_refresh_status(app);
         } else if(screen == ScreenCmd) {
             app->cmd.unseen = false;
             furi_mutex_release(app->mutex);
@@ -2291,16 +1774,8 @@ static const char* const font_vals[] = {"Micro", "Small", "Normal", "Large"};
 static const uint8_t font_sizes[] = {FontMicro, FontSmall, FontNormal, FontLarge};
 static const char* const orientation_vals[] = {"Horizontal", "Vertical"};
 // tab choices in the order the user sees them; stored as ScreenId
-static const char* const tab_vals[] = {"SYS", "CDX", "CLD", "CMD", "RF", "Off"};
-static const uint8_t tab_screens[] = {ScreenSys, ScreenCodex, ScreenClaude, ScreenCmd, ScreenRf, ScreenOff};
-static const char* const rf_band_vals[] = {"All", "433", "315", "868", "915"};
-static const uint16_t rf_dwell_vals[] = {100, 250, 500, 1000, 2000};
-static const uint16_t rf_capture_vals[] = {250, 500, 1000, 2000};
-static const char* const rf_keep_vals[] = {"Delete", "Keep"};
-#define RF_RSSI_MIN   (-100)
-#define RF_RSSI_STEP  5
-#define RF_RSSI_COUNT 13 // -100 ... -40 dBm
-
+static const char* const tab_vals[] = {"SYS", "CDX", "CLD", "CMD", "Off"};
+static const uint8_t tab_screens[] = {ScreenSys, ScreenCodex, ScreenClaude, ScreenCmd, ScreenOff};
 enum {
     SetVibro,
     SetCmdVibro,
@@ -2313,16 +1788,6 @@ enum {
     SetTab1,
     SetTab2,
     SetTab3,
-    SetTab4,
-    SetRfBand,
-    SetRfRssi,
-    SetRfDwell,
-    SetRfCapture,
-    SetRfFeedback,
-    SetRfGeiger,
-    SetRfKeep,
-    SetRfAutostart,
-    SetRfSync,
     SetVersion, // read-only; OK installs a pending update
 };
 
@@ -2336,13 +1801,6 @@ static uint8_t font_choice(uint8_t font) {
     for(uint8_t i = 0; i < COUNT_OF(font_sizes); i++)
         if(font_sizes[i] == font) return i;
     return 2; // Normal
-}
-
-static uint8_t nearest_index(const uint16_t* vals, uint8_t count, uint16_t v) {
-    uint8_t best = 0;
-    for(uint8_t i = 1; i < count; i++)
-        if(abs((int)vals[i] - (int)v) < abs((int)vals[best] - (int)v)) best = i;
-    return best;
 }
 
 /* the text shown for value `idx` of settings row `row` */
@@ -2362,23 +1820,7 @@ static void setting_text(uint8_t row, uint8_t idx, char* out, size_t size) {
     case SetTab1:
     case SetTab2:
     case SetTab3:
-    case SetTab4:
         text = tab_vals[idx];
-        break;
-    case SetRfBand:
-        text = rf_band_vals[idx];
-        break;
-    case SetRfRssi:
-        snprintf(out, size, "%d dBm", RF_RSSI_MIN + idx * RF_RSSI_STEP);
-        return;
-    case SetRfDwell:
-        snprintf(out, size, "%u ms", rf_dwell_vals[idx]);
-        return;
-    case SetRfCapture:
-        snprintf(out, size, "%u ms", rf_capture_vals[idx]);
-        return;
-    case SetRfKeep:
-        text = rf_keep_vals[idx];
         break;
     default:
         text = on_off[idx];
@@ -2397,7 +1839,6 @@ static void setting_changed(VariableItem* item) {
     variable_item_set_current_value_text(item, text);
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     UplinkSettings* s = &app->settings;
-    bool rf_config = false;
     switch(sel) {
     case SetVibro:
         s->vibro = idx;
@@ -2428,49 +1869,12 @@ static void setting_changed(VariableItem* item) {
     case SetTab1:
     case SetTab2:
     case SetTab3:
-    case SetTab4:
         s->tabs[sel - SetTab0] = tab_screens[idx];
         rebuild_tabs(app);
-        rf_lifecycle(app); // the RF engine lives while the RF tab is enabled
-        break;
-    case SetRfBand:
-        s->rf_band = idx;
-        rf_config = true;
-        break;
-    case SetRfRssi:
-        s->rf_rssi = RF_RSSI_MIN + idx * RF_RSSI_STEP;
-        rf_config = true;
-        break;
-    case SetRfDwell:
-        s->rf_dwell_ms = rf_dwell_vals[idx];
-        rf_config = true;
-        break;
-    case SetRfCapture:
-        s->rf_capture_ms = rf_capture_vals[idx];
-        rf_config = true;
-        break;
-    case SetRfFeedback:
-        s->rf_feedback = idx;
-        rf_config = true;
-        break;
-    case SetRfGeiger:
-        s->rf_geiger = idx;
-        rf_config = true;
-        break;
-    case SetRfKeep:
-        s->rf_keep = idx;
-        rf_config = true;
-        break;
-    case SetRfAutostart:
-        s->rf_autostart = idx;
-        break;
-    case SetRfSync:
-        s->rf_sync = idx;
         break;
     default:
         break;
     }
-    if(rf_config) rf_apply_config(app);
     furi_mutex_release(app->mutex);
 }
 
@@ -2509,29 +1913,9 @@ static void build_settings(App* app) {
     add_row(app, "Indicators", SetIndicators, 2, s->indicators);
     add_row(app, "Font size", SetFont, COUNT_OF(font_sizes), font_choice(s->font));
     add_row(app, "Orientation", SetOrientation, 2, s->orientation);
-    static const char* const tab_names[TAB_SLOTS] = {"Tab 1", "Tab 2", "Tab 3", "Tab 4", "Tab 5"};
+    static const char* const tab_names[TAB_SLOTS] = {"Tab 1", "Tab 2", "Tab 3", "Tab 4"};
     for(uint8_t i = 0; i < TAB_SLOTS; i++)
         add_row(app, tab_names[i], SetTab0 + i, COUNT_OF(tab_vals), tab_choice(s->tabs[i]));
-    add_row(app, "RF band", SetRfBand, COUNT_OF(rf_band_vals), s->rf_band);
-    int rssi = (s->rf_rssi - RF_RSSI_MIN + RF_RSSI_STEP / 2) / RF_RSSI_STEP;
-    add_row(app, "RF trigger level", SetRfRssi, RF_RSSI_COUNT, (uint8_t)CLAMP(rssi, RF_RSSI_COUNT - 1, 0));
-    add_row(
-        app,
-        "RF hop time",
-        SetRfDwell,
-        COUNT_OF(rf_dwell_vals),
-        nearest_index(rf_dwell_vals, COUNT_OF(rf_dwell_vals), s->rf_dwell_ms));
-    add_row(
-        app,
-        "RF capture window",
-        SetRfCapture,
-        COUNT_OF(rf_capture_vals),
-        nearest_index(rf_capture_vals, COUNT_OF(rf_capture_vals), s->rf_capture_ms));
-    add_row(app, "RF vibrate on signal", SetRfFeedback, 2, s->rf_feedback);
-    add_row(app, "RF Geiger clicks", SetRfGeiger, 2, s->rf_geiger);
-    add_row(app, "RF after import", SetRfKeep, COUNT_OF(rf_keep_vals), s->rf_keep);
-    add_row(app, "RF on at app start", SetRfAutostart, 2, s->rf_autostart);
-    add_row(app, "RF import by PC", SetRfSync, 2, s->rf_sync);
     // Version row: shows what is installed and what can be installed
     static char version_text[40];
     if(app->ota.available) {
@@ -2574,17 +1958,7 @@ static bool custom_event(void* context, uint32_t event) {
         if(app->blackout_ask && app->tick > app->blackout_ask) app->blackout_ask = 0;
         if(app->blackout_sent && app->tick - app->blackout_sent > BLACKOUT_SENT_TICKS)
             app->blackout_sent = 0;
-        rf_refresh_status(app);
-        rf_remind(app);
         furi_mutex_release(app->mutex);
-    } else if(event == EvRf) {
-        app->rf_event_posted = false; // clear first: a change after this posts a new event
-        furi_mutex_acquire(app->mutex, FuriWaitForever);
-        rf_refresh_status(app);
-        furi_mutex_release(app->mutex);
-    } else if(event == EvRfTx) {
-        app->rf_tx_posted = false;
-        rf_drain_tx(app);
     }
     if(restart) {
         // the new .fap is on the SD card: exit and let the loader start it
@@ -2659,10 +2033,6 @@ int32_t uplink_app(void* p) {
         furi_hal_bt_start_advertising();
     }
 
-    // RF Hunter: its callbacks post to app->views, so it starts after the dispatcher exists
-    app->rf_tx = furi_stream_buffer_alloc(RF_TX_BUF, 1);
-    rf_lifecycle(app);
-
     app->timer = furi_timer_alloc(tick_callback, FuriTimerTypePeriodic, app);
     furi_timer_start(app->timer, furi_ms_to_ticks(250));
 
@@ -2671,13 +2041,7 @@ int32_t uplink_app(void* p) {
 
     furi_timer_stop(app->timer);
     furi_timer_free(app->timer);
-    app->rf_closing = true; // the dispatcher no longer runs: the engine must not post to it
-    if(app->rf) {
-        rf_engine_free(app->rf); // stops the receiver and releases the radio
-        app->rf = NULL;
-    }
-    furi_stream_buffer_free(app->rf_tx);
-
+    app->closing = true;
     bt_set_status_changed_callback(app->bt, NULL, NULL);
     if(app->link) {
         uplink_send(app, "BB"); // leaving on purpose: the PC must not blackout for this

@@ -1,4 +1,4 @@
-*.patch text eol=lf
+*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
 *.ir text eol=lf
 amiibo/*.tsv text eol=lf whitespace=-blank-at-eol
 amiibo/LICENSE.txt text eol=lf

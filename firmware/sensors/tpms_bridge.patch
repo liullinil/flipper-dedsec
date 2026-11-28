@@ -1,0 +1,71 @@
+diff --git a/application.fam b/application.fam
+index e867f6c..b1fbb09 100644
+--- a/application.fam
++++ b/application.fam
+@@ -1,13 +1,13 @@
+ App(
+     appid="tpms_bridge",
+-    name="TPMS Bridge",
++    name="Tire Pressure",
+     apptype=FlipperAppType.EXTERNAL,
+-    entry_point="tpms_bridge_app",
+-    requires=["gui", "cli"],
++    entry_point="tire_pressure_app",
++    requires=["gui"],
+     stack_size=4 * 1024,
+     fap_category="Sub-GHz",
+     fap_icon="icon.png",
+-    fap_description="Reads car tyre pressure sensors: 39 protocols, pressure, temperature, signal",
++    fap_description="Live tire pressure and temperature from supported Sub-GHz sensors",
+     fap_author="Vishov Vladimir",
+     fap_weburl="https://github.com/VishovVladimir/flipper-zero-tpms",
+     fap_version="1.1",
+diff --git a/tpms_session.c b/tpms_session.c
+index 653444f..701619c 100644
+--- a/tpms_session.c
++++ b/tpms_session.c
+@@ -1,6 +1,5 @@
+ #include "tpms_session.h"
+ #include "tpms_preset.h"
+-#include "tpms_lf.h"
+ 
+ #include <furi.h>
+ #include <furi_hal.h>
+@@ -205,18 +204,6 @@ size_t tpms_session_pump(TpmsSession* session, uint32_t timeout_ms) {
+     return received;
+ }
+ 
+-void tpms_session_wake_pulse(TpmsSession* session, uint32_t duration_ms) {
+-    furi_check(session);
+-
+-    tpms_lf_field_start();
+-    const uint32_t deadline = furi_get_tick() + furi_ms_to_ticks(duration_ms);
+-    while(furi_get_tick() < deadline) {
+-        /* Keep receiving: the sensor answers right after activation. */
+-        tpms_session_pump(session, 20);
+-    }
+-    tpms_lf_field_stop();
+-}
+-
+ float tpms_session_get_rssi(TpmsSession* session) {
+     furi_check(session);
+     if(!session->running) return 0.0f;
+diff --git a/tpms_session.h b/tpms_session.h
+index fef38d9..f720bfc 100644
+--- a/tpms_session.h
++++ b/tpms_session.h
+@@ -54,14 +54,6 @@ bool tpms_session_retune(TpmsSession* session, uint32_t frequency, TpmsModulatio
+ /** Decode what has been buffered. Returns the number of intervals handled. */
+ size_t tpms_session_pump(TpmsSession* session, uint32_t timeout_ms);
+ 
+-/** Emit a 125 kHz LF field pulse without interrupting reception.
+- *
+- * The sensor answers almost immediately after activation, so the receiver
+- * must not be muted for the duration of the pulse — decoding keeps running
+- * the whole time.
+- */
+-void tpms_session_wake_pulse(TpmsSession* session, uint32_t duration_ms);
+-
+ float tpms_session_get_rssi(TpmsSession* session);
+ 
+ /** How many intervals were lost to buffer overflow. */

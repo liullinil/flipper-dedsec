@@ -23,6 +23,15 @@ def apply_theme(base: Path) -> None:
         [*git_apply, "--reverse", "--check", patch], capture_output=True
     ).returncode == 0
     if not already_applied:
+        clean_apply = subprocess.run([*git_apply, "--check", patch], capture_output=True)
+        if clean_apply.returncode and base == (ROOT / "build/firmware-base").resolve():
+            # An earlier release staged its desktop in this managed build cache.
+            # Restore only files supplied by this overlay; other staging steps own
+            # their own inputs (apps, version, IR and SD resources).
+            stats = subprocess.check_output([*git_apply, "--numstat", "-z", patch])
+            files = [row.split(b"\t", 2)[2].decode() for row in stats.split(b"\0") if row]
+            subprocess.run(["git", "-C", str(base), "restore", "--source=HEAD",
+                            "--worktree", "--", *files], check=True)
         subprocess.run([*git_apply, patch], check=True)
 
     dolphin = base / "assets" / "dolphin"

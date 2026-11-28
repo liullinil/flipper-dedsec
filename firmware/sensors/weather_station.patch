@@ -1,0 +1,61 @@
+diff --git a/application.fam b/application.fam
+index 9c8fef2..5256477 100644
+--- a/application.fam
++++ b/application.fam
+@@ -3,6 +3,7 @@ App(
+     name="Weather Station",
+     apptype=FlipperAppType.EXTERNAL,
+     targets=["f7"],
++    sources=["*.c", "!helpers/radio_device_loader.c"],
+     entry_point="weather_station_app",
+     requires=["gui"],
+     stack_size=4 * 1024,
+diff --git a/scenes/weather_station_receiver.c b/scenes/weather_station_receiver.c
+index 76d808e..0b1db53 100644
+--- a/scenes/weather_station_receiver.c
++++ b/scenes/weather_station_receiver.c
+@@ -49,7 +49,7 @@ static void weather_station_scene_receiver_update_statusbar(void* context) {
+             furi_string_get_cstr(frequency_str),
+             furi_string_get_cstr(modulation_str),
+             furi_string_get_cstr(history_stat_str),
+-            radio_device_loader_is_external(app->txrx->radio_device));
++            false);
+ 
+         furi_string_free(frequency_str);
+         furi_string_free(modulation_str);
+@@ -59,7 +59,7 @@ static void weather_station_scene_receiver_update_statusbar(void* context) {
+             furi_string_get_cstr(history_stat_str),
+             "",
+             "",
+-            radio_device_loader_is_external(app->txrx->radio_device));
++            false);
+     }
+     furi_string_free(history_stat_str);
+ }
+diff --git a/weather_station_app.c b/weather_station_app.c
+index 736e2cb..3a84c4f 100644
+--- a/weather_station_app.c
++++ b/weather_station_app.c
+@@ -1,4 +1,5 @@
+ #include "weather_station_app_i.h"
++#include <lib/subghz/devices/cc1101_int/cc1101_int_interconnect.h>
+ 
+ #include <furi.h>
+ #include <furi_hal.h>
+@@ -101,7 +102,7 @@ WeatherStationApp* weather_station_app_alloc() {
+     subghz_devices_init();
+ 
+     app->txrx->radio_device =
+-        radio_device_loader_set(app->txrx->radio_device, SubGhzRadioDeviceTypeExternalCC1101);
++        subghz_devices_get_by_name(SUBGHZ_DEVICE_CC1101_INT_NAME);
+ 
+     subghz_devices_reset(app->txrx->radio_device);
+     subghz_devices_idle(app->txrx->radio_device);
+@@ -124,7 +125,6 @@ void weather_station_app_free(WeatherStationApp* app) {
+     furi_assert(app);
+ 
+     subghz_devices_sleep(app->txrx->radio_device);
+-    radio_device_loader_end(app->txrx->radio_device);
+ 
+     subghz_devices_deinit();
+ 

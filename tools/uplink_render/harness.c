@@ -23,13 +23,6 @@ void uplink_settings_default(UplinkSettings* s) {
     s->tabs[1] = ScreenCodex;
     s->tabs[2] = ScreenClaude;
     s->tabs[3] = ScreenCmd;
-    s->tabs[4] = ScreenRf;
-    s->rf_rssi = -75;
-    s->rf_dwell_ms = 250;
-    s->rf_capture_ms = 1000;
-    s->rf_feedback = 1;
-    s->rf_geiger = 1;
-    s->rf_sync = 1;
 }
 void uplink_settings_load(UplinkSettings* s) {
     uplink_settings_default(s);
@@ -71,53 +64,6 @@ uint8_t ota_percent(const Ota* o) {
     return o->size ? (uint8_t)(o->written * 100 / o->size) : 0;
 }
 
-
-/* ---- fake RF engine: the screens only need its status */
-struct RfEngine {
-    int unused;
-};
-static struct RfEngine g_rf;
-static RfStatus g_rf_status;
-RfEngine* rf_engine_alloc(RfReplyCallback reply, RfChangedCallback changed, void* context) {
-    (void)reply;
-    (void)changed;
-    (void)context;
-    return &g_rf;
-}
-void rf_engine_free(RfEngine* e) {
-    (void)e;
-}
-void rf_engine_configure(RfEngine* e, const RfConfig* c) {
-    (void)e;
-    (void)c;
-}
-void rf_engine_set_mode(RfEngine* e, RfMode m) {
-    (void)e;
-    g_rf_status.mode = m;
-}
-void rf_engine_start(RfEngine* e) {
-    (void)e;
-    g_rf_status.running = true;
-}
-void rf_engine_stop(RfEngine* e) {
-    (void)e;
-    g_rf_status.running = false;
-}
-void rf_engine_mark_seen(RfEngine* e) {
-    (void)e;
-}
-void rf_engine_get_status(RfEngine* e, RfStatus* out) {
-    (void)e;
-    *out = g_rf_status;
-}
-void rf_engine_request(RfEngine* e, const char* line) {
-    (void)e;
-    (void)line;
-}
-void rf_engine_status_line(RfEngine* e, char* out, size_t size) {
-    (void)e;
-    snprintf(out, size, "R|0|0|0|0|0");
-}
 
 const uint8_t* canvas_host_buffer(void);
 static Canvas g_canvas;
@@ -195,7 +141,7 @@ static App* make_app(void) {
             feed(app, line);
         }
     feed(app, "I|X|0|k1|A|0|0|15|1|router: миграция БД|Ждёт подтверждения: применить миграцию 0042 к базе staging и перезапустить воркеры?");
-    feed(app, "I|X|1|k2|W|3|7|120|0|flipper-dedsec|Пишу тесты для rf_store.c: восстановление после обрыва записи, проверка CRC и повторная отправка подтверждений после разрыва BLE-связи. Затем обновлю README и соберу релиз.");
+    feed(app, "I|X|1|k2|W|3|7|120|0|flipper-dedsec|Пишу тесты для uplink_ota.c: восстановление после обрыва записи, проверка CRC и повторная отправка подтверждений после разрыва BLE-связи. Затем обновлю README и соберу релиз.");
     feed(app, "I|X|2|k3|W|0|0|42|0|- explorer Kepler|reading uplink/link.py");
     feed(app, "I|X|3|k4|I|0|0|300|1|docs: README|Turn finished: updated the screenshots and the release notes");
     feed(app, "I|X|4|k5|W|1|2|8|0|ci-fix|Running pytest -q");
@@ -276,68 +222,6 @@ static void render_all(App* base, int orientation, int font) {
         app->link = false;
         render(app, "offline");
         app->link = true;
-        // RF tab: tabs are SYS CDX CLD CMD RF -> index 4
-        app->rf = &g_rf;
-        app->tab_index = 4;
-        memset(&g_rf_status, 0, sizeof(g_rf_status));
-        g_rf_status.mode = RfModeScout;
-        g_rf_status.running = true;
-        g_rf_status.frequency_hz = 433920000;
-        g_rf_status.events = 37;
-        g_rf_status.families = 5;
-        g_rf_status.unseen = 0;
-        g_rf_status.pending = 12;
-        g_rf_status.free_kb = 3 * 1024 * 1024 + 300 * 1024;
-        g_rf_status.last_unix = 1791358800u + 41 * 60 + 7;
-        g_rf_status.last_frequency_hz = 433920000;
-        g_rf_status.last_rssi_dbm = -63;
-        app->settings.rf_tz = 180;
-        app->rf_status = g_rf_status;
-        render(app, "rf_scout");
-        g_rf_status.mode = RfModeFollow;
-        g_rf_status.follow_valid = true;
-        g_rf_status.last_similarity = 87;
-        app->rf_status = g_rf_status;
-        render(app, "rf_follow");
-        // the Geiger counter of Follow mode, following a decoded remote
-        snprintf(g_rf_status.last_label, sizeof(g_rf_status.last_label), "KeeLoq 66b");
-        snprintf(g_rf_status.last_info, sizeof(g_rf_status.last_info), "sn 0ABCDEF btn 2");
-        snprintf(g_rf_status.follow_label, sizeof(g_rf_status.follow_label), "KeeLoq 66b");
-        g_rf_status.last_rolling = true;
-        g_rf_status.live_rssi_dbm = -63;
-        g_rf_status.peak_rssi_dbm = -51;
-        g_rf_status.floor_dbm = -92;
-        g_rf_status.geiger_rate = 9;
-        g_rf_status.geiger_sound = true;
-        app->rf_status = g_rf_status;
-        render(app, "rf_geiger");
-        // Scout again, with the last event decoded
-        g_rf_status.mode = RfModeScout;
-        g_rf_status.follow_valid = false;
-        g_rf_status.last_similarity = 0;
-        g_rf_status.geiger_sound = false;
-        snprintf(g_rf_status.last_label, sizeof(g_rf_status.last_label), "Princeton 24b");
-        snprintf(g_rf_status.last_info, sizeof(g_rf_status.last_info), "sn 1A2B3 btn C");
-        g_rf_status.last_rolling = false;
-        app->rf_status = g_rf_status;
-        render(app, "rf_decoded");
-        g_rf_status.last_label[0] = 0;
-        g_rf_status.last_info[0] = 0;
-        g_rf_status.mode = RfModeNfc;
-        g_rf_status.frequency_hz = 0;
-        g_rf_status.nfc_field = true;
-        app->rf_status = g_rf_status;
-        render(app, "rf_nfc");
-        g_rf_status.mode = RfModeScout;
-        g_rf_status.running = false;
-        g_rf_status.storage_full = true;
-        app->rf_status = g_rf_status;
-        render(app, "rf_full");
-        memset(&g_rf_status, 0, sizeof(g_rf_status));
-        app->rf_status = g_rf_status;
-        render(app, "rf_idle");
-        app->link = false;
-        render(app, "rf_nolink");
     }
     free(app);
 }

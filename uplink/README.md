@@ -1,9 +1,7 @@
 # DedSec Uplink
 
-A Flipper Zero app plus a Windows tray companion that exchange data over paired Bluetooth LE:
-a live PC monitor, a status board for **Codex** and **Claude Code** sessions, a pocket **cmd.exe**, and
-**RF Hunter** — a passive Sub-GHz / NFC-field logger whose records the companion imports and shows in
-an investigation window.
+The paired Flipper app and Windows companion show PC load, Codex and Claude Code sessions,
+and a pocket terminal. From the tray you can edit scripts, try the pairing demo and install firmware.
 
 ![Screens](../docs/uplink_screens.png)
 
@@ -12,10 +10,10 @@ an investigation window.
 
 | Part | Where | Does |
 |---|---|---|
-| Flipper app | [`apps/dedsec_uplink`](../apps/dedsec_uplink) → `SD/apps/Bluetooth/dedsec_uplink.fap` | Own BLE service, the screens, vibration, keyboard for commands, RF Hunter engine, self-update |
-| Companion | `uplink/` (Python) or `DedSecUplink.exe` | Tray panel; collects load and agent state, runs commands, imports RF records, RF analyzer, keeps itself and the Flipper app up to date |
+| Flipper app | [`apps/dedsec_uplink`](../apps/dedsec_uplink) → `SD/apps/Bluetooth/dedsec_uplink.fap` | Own BLE service, the screens, vibration, keyboard for commands, self-update |
+| Companion | `uplink/` (Python) or `DedSecUplink.exe` | Tray panel; collects load and agent state, runs commands, keeps itself and the Flipper app up to date |
 
-The 1.6 releases target the DedSec Flipper Zero firmware and Windows 10/11 with Bluetooth LE.
+The 1.7 release targets the DedSec Flipper Zero firmware and Windows 10/11 with Bluetooth LE.
 
 ## Connect the session monitor
 
@@ -39,9 +37,6 @@ or copy the new FAP to the SD card first. The older FAP advertises an unpaired p
 - **CMD** — remote shell. Type a command on the Flipper, it runs on the PC, the output and `[exit N]` come back.
   On Windows the companion uses a ConPTY pseudo-terminal, so interactive programs such as `codex`
   can start. While a command is running, press OK again to send another line to its stdin.
-- **RF** — RF Hunter, see below. Unlike the other tabs it works without the PC: with no companion
-  connected, the other tabs show the waiting screen but the tab bar stays, so you can move to RF
-  (and the settings) and run it on its own.
 
 Status icons: spinner = working · blinking `!` = needs your answer or approval · `>_` = your turn.
 Idle sessions are left out of the lists. A finished session (`>_`) stays until you open its details
@@ -57,8 +52,7 @@ The header shows the tabs (a blinking `!` marks a tab that needs you), three sig
 |---|---|
 | ◀ ▶ | switch tabs; ▶ on the last tab opens the settings |
 | ▲ ▼ | select a session · scroll the details · scroll the console |
-| OK | open / close session details; on CMD: type a command, or input for the running one; on RF: start / stop; on SYS: Blackout the PC (OK again to confirm, or restore it) |
-| ▲ ▼ on RF | change the RF mode |
+| OK | open / close session details; on CMD: type a command, or input for the running one; on SYS: Blackout the PC (OK again to confirm, or restore it) |
 | OK (hold) | settings |
 | Back | back / exit; on CMD while a command runs: cancel it (Ctrl+C) |
 
@@ -73,7 +67,7 @@ OK on the banner opens that session.
 OK on the SYS tab asks `BLACKOUT THE PC?`; OK again and the companion minimises every window, mutes the
 sound and covers every monitor with a DedSec lock screen. One of eight scenes is picked at random, each
 with its own accent palette, so it never looks the same twice: a glitching wordmark, code rain, the
-profiler reticle, a scanned skyline, circuit traces, a radar sweep, an RF spectrum analyzer or the ctOS
+profiler reticle, a scanned skyline, circuit traces, a radar sweep, an animated equalizer or the ctOS
 node map (no skulls). On top: the clock, a ticker of taglines, a **PIN** field and a **POWER OFF** button
 (click it twice). The PIN unlocks it; so does OK on the Flipper's SYS tab, which shows `>> BLACKOUT <<` —
 the Flipper is the key. On unlock the windows come back where they were and the sound is unmuted (if it
@@ -121,8 +115,8 @@ output wrap to the narrow screen. The on-screen keyboard and the settings list s
 
 *Settings → Font size* sets the text of every tab, smallest to largest: **Micro** (4×6, 7 sessions per
 screen), **Small** (5×7, 6), **Normal** (6×12, 5) and **Large** (7×13, 4), all with Cyrillic. SYS
-meters, session lists and details, the console, the RF tab and the alerts follow it and rearrange
-themselves: Large puts the SYS meters in two columns, shortens labels (`FAM`, `PEND`) and drops the key
+meters, session lists and details, the console and the alerts follow it and rearrange
+themselves: Large puts the SYS meters in two columns, drops the key
 hints when the screen runs out. Only the tab bar keeps its size.
 
 ![Font sizes](../docs/uplink_fonts.png)
@@ -140,16 +134,7 @@ Saved to `SD/apps_data/dedsec_uplink/.uplink.settings`.
 | Indicators | Bars / Text |
 | Font size | Micro / Small / Normal / Large — for everything below the tab bar |
 | Orientation | Horizontal / Vertical (main screens) |
-| Tab 1…5 | SYS / CDX / CLD / CMD / RF / Off — order and visibility of the tabs |
-| RF band | All / 433 / 315 / 868 / 915 MHz |
-| RF trigger level | −100 … −40 dBm (default −75): weaker bursts are ignored; the Flipper also stays 8 dB above the noise it measures on each frequency |
-| RF hop time | 100 … 2000 ms on each frequency in Scout |
-| RF capture window | 250 … 2000 ms, the longest single capture |
-| RF vibrate on signal | on / off: a short pulse on a signal (at most once a second), and a short cyan LED blink every 4 s while there are captures you have not looked at (opening the RF tab stops it) |
-| RF Geiger clicks | on / off: the speaker clicks of the Follow screen's Geiger counter (the meter stays either way) |
-| RF after import | Delete / Keep — what happens to a record on the SD card once the PC has it |
-| RF on at app start | on / off |
-| RF import by PC | on / off |
+| Tab 1…4 | SYS / CDX / CLD / CMD / Off — order and visibility of the tabs |
 | Version | shows the installed version; OK installs a pending update |
 
 ## Pocket cmd.exe
@@ -199,78 +184,6 @@ every 30 minutes. When the connected Flipper runs an older app it installs the n
 The Flipper shows `UPDATING` with the progress; Back cancels (the companion tries again 10 minutes later).
 The first version with OTA support (v1.1.0) has to be installed once by hand.
 
-## RF Hunter
-
-A passive RF logger in the **RF** tab. The Flipper only listens: it never transmits, replays or polls.
-
-![RF tab](../docs/uplink_rf.png)
-
-| Mode | What it does |
-|---|---|
-| **Scout** | hops over 315 / 433.92 / 868.35 / 915 MHz (or the chosen band) and records bursts that pass the signal threshold |
-| **Capture** | stays on one frequency (the last event's) and records every burst |
-| **Follow** | stays on the last event's frequency, matches each burst against it (same decoded transmitter, or the same pulse shape) and vibrates twice on a match; the screen becomes a **Geiger counter**: the live RSSI big, the peak and the noise floor, a -100..-30 dBm bar, and speaker clicks that quicken from a slow background tick to a crackle as you get closer to the source (*RF Geiger clicks* turns the sound off; the meter stays) |
-| **NFC** | the NFC chip's external-field detector: logs when a reader's 13.56 MHz field appears and for how long (no polling, no UID) |
-
-Each event is one JSON record on the SD card (`apps_data/dedsec_uplink/rf/events/`) with the exact time,
-frequency, RSSI min/avg/max, duration and pulse timings. The tab counts events and distinct signal
-families, shows what still waits for the PC, free space and the last event. It works without the PC: even
-with no Bluetooth link the RF tab and the settings stay live (the other tabs wait for the host), so you
-can start it and put the Flipper in a pocket; the records are imported later when the companion connects.
-
-**What was that?** Every capture is decoded on the Flipper before it is saved, from the pulse timings
-alone, and the tab says so: `12:41 KeeLoq 66b -63dB` with `sn 0ABCDEF btn 2` under it, `Princeton 24b` with
-`sn 1A2B3 btn C`, `Nexus-TH` with `+23.4C 45% ch1`. Recognised: Princeton / PT2262 / EV1527 (cheap remotes,
-doorbells, alarm pagers), CAME and Holtek HT12E, Nice FLO, Nice FloR-S, KeeLoq (DoorHan, AN-Motors, car
-alarms and garage doors: the serial and the button are in the clear, the hopping code changes every press),
-Starline, Linear, Hormann HSM, GateTX, FAAC SLH, Holtek 40-bit and Nexus / Rubicson weather sensors
-(temperature, humidity, channel). Anything else is described as what it is: `OOK 25sym` with
-`te 420us 25sym x4 same` (base pulse, symbols per frame, how often the frame repeated and whether every
-copy was identical, i.e. a fixed code), or `carrier` when there was no on/off keying at all (FSK key
-fobs, TPMS, LoRa). Nothing is replayed: this is reading, not talking.
-
-Only real transmissions become events. The Flipper learns the noise floor of each frequency and triggers at
-least 8 dB above it (next to a PC the 315 MHz floor can sit at −77 dBm, right at the default trigger level),
-and a burst is kept only if it shows on/off keyed edges over a few RSSI samples (16 edges in 10 ms or more) or
-a carrier that stays up for 50 ms. Interference blips are dropped instead of filling the journal.
-
-When the companion is connected it imports the records over the same BLE link, checks size and CRC-32,
-writes them to `%LOCALAPPDATA%\DedSecUplink\rf_hunter` and only then tells the Flipper, which deletes them
-(or keeps them, see *RF after import*). An interrupted import continues where it stopped; a record is never
-imported twice.
-
-**RF analyzer** (tray panel → *RF Hunter analyzer*), meant to be read at a glance:
-
-- a summary: signals, noise, NFC fields, frequencies, the last capture and the strongest one;
-- **ACTIVITY**: time across, one lane per band (315 / 433 / 868, plus 915 and NFC when present), one dot per capture — bigger is
-  longer, the colour is the strength, a hollow dot is noise; a click selects it;
-- **CAPTURES**: every capture in local time with frequency, strength, length, recorded edges, its group
-  (captures that look alike: #1 is the most frequent) and a verdict — the decoded protocol (`KeeLoq 66b`,
-  `Princeton 24b`, `Nexus-TH`), *fixed code x4* / *signal* for unknown bursts, *carrier*, *noise* or
-  *NFC field*; search, band chips and *hide noise* narrow the list;
-- for the selected capture: the details — what it is (`KeeLoq 66-bit rolling code`, `sn 0ABCDEF btn 2`,
-  the key, how many frames the capture holds and whether they were identical, the base pulse) with a plain
-  explanation of what such a transmitter is, the **recorded pulses** drawn as a pulse train, the captures it
-  **looks like**, and a note. Records made by older app versions are decoded by the companion itself.
-
-Two buttons:
-
-- **FLIPPER → PC** imports the Flipper's records now (it also happens by itself while connected).
-- **FLIPPER ← PC** puts every record of this PC on the Flipper, to take them to another PC. Connect the
-  Flipper to the other PC's companion and it imports them like the Flipper's own records; then they leave
-  the Flipper (or a copy stays, see *RF after import*). Records the Flipper already holds are skipped, and the
-  PC that brought them never imports them back. The RF tab counts them under PENDING until then.
-
-Exports (JSON/CSV) and copied SD-card folders are on the command line. Details:
-[RF_HUNTER_ANALYZER.md](RF_HUNTER_ANALYZER.md); the engine:
-[RF_ENGINE.md](../apps/dedsec_uplink/RF_ENGINE.md); design and protocol:
-[docs/rf_hunter_design.md](../docs/rf_hunter_design.md).
-
-![RF analyzer](../docs/companion_rf_analyzer.png)
-
-The Flipper's Sub-GHz radio is a narrowband receiver: the analyzer shows sampled events, not a continuous
-spectrum, and RSSI helps a search but is not direction finding.
-
 ## Companion
 
 ### Run
@@ -282,12 +195,8 @@ spectrum, and RSSI helps a search but is not direction finding.
 A hooded-skull icon appears in the tray (Windows may hide it under the `^` arrow next to the clock).
 The ring shows the link: green connected, yellow searching, grey paused, red error.
 
-A click on the icon (left or right) opens the DedSec panel: link and session status, RF records waiting on
-the Flipper, versions, update progress, and *Firmware OTA*, *RF Hunter analyzer*, *Blackout now*, *Auto Blackout* (off /
-arms in n min / armed), *Set / change Blackout PIN*, *Pause uplink*, *Quit*. `> JOIN US_` opens this
-repository.
-
-![Tray panel](../docs/companion_tray.png)
+Click the icon to see the connection, session counts, versions and update progress. The panel opens
+the script library, Bluetooth pairing demo, firmware updater and Blackout controls.
 
 - **Start with Windows** and the **Claude Code hooks** are switched on at every start (if something turned
   them off, they come back).
@@ -360,8 +269,6 @@ I|X|idx|key|state|done|total|age|attn|name|detail
 O|seq|text   X|seq|code   W|cwd           command output / exit code / shell directory
 N|tag|size                               a newer release exists
 UB|tag|size|crc32   UD|offset|base64   UE|tag     update transfer
-Z|utc|tz_minutes                         PC clock (the Flipper derives its RTC offset for RF times)
-RL|cursor   RR|id|offset   RA|id|size|crc32   RF import: list, read 120 bytes, acknowledge
 BO|active|auto                           Blackout: the lock screen is up (1/0); auto 0 off, 1 arming, 2 armed
 B                                        the PC is going away
 ```
@@ -372,8 +279,6 @@ Flipper → PC (notify, `de5ec002-…`):
 C|seq|command   T|seq|text   K|seq       run / send stdin text / cancel a command
 V|version                                app version (on connect and every 30 s)
 U|tag   UA|written                       request an update / acknowledge bytes written
-R|pending|stored|free_kb|state|errors    RF journal status
-RI|next|id|size|crc32   RE   RD|id|offset|base64   RK|id   RX|code|text   RF import replies
 BO|1   BO|0                              Blackout the PC / restore it (SYS tab)
 BB                                       the app is closing on purpose (never an auto Blackout)
 ```
