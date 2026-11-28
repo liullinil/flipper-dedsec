@@ -15,7 +15,7 @@ an investigation window.
 | Flipper app | [`apps/dedsec_uplink`](../apps/dedsec_uplink) → `SD/apps/Bluetooth/dedsec_uplink.fap` | Own BLE service, the screens, vibration, keyboard for commands, RF Hunter engine, self-update |
 | Companion | `uplink/` (Python) or `DedSecUplink.exe` | Tray panel; collects load and agent state, runs commands, imports RF records, RF analyzer, keeps itself and the Flipper app up to date |
 
-The 1.6.0 release targets the DedSec Flipper Zero firmware and Windows 10/11 with Bluetooth LE.
+The 1.6 releases target the DedSec Flipper Zero firmware and Windows 10/11 with Bluetooth LE.
 
 ## Connect the session monitor
 
@@ -141,7 +141,7 @@ Saved to `SD/apps_data/dedsec_uplink/.uplink.settings`.
 | Font size | Micro / Small / Normal / Large — for everything below the tab bar |
 | Orientation | Horizontal / Vertical (main screens) |
 | Tab 1…5 | SYS / CDX / CLD / CMD / RF / Off — order and visibility of the tabs |
-| RF band | All / 433 / 315 / 868 MHz |
+| RF band | All / 433 / 315 / 868 / 915 MHz |
 | RF trigger level | −100 … −40 dBm (default −75): weaker bursts are ignored; the Flipper also stays 8 dB above the noise it measures on each frequency |
 | RF hop time | 100 … 2000 ms on each frequency in Scout |
 | RF capture window | 250 … 2000 ms, the longest single capture |
@@ -207,7 +207,7 @@ A passive RF logger in the **RF** tab. The Flipper only listens: it never transm
 
 | Mode | What it does |
 |---|---|
-| **Scout** | hops over 315 / 433.92 / 868.35 MHz (or the chosen band) and records every burst above the trigger level |
+| **Scout** | hops over 315 / 433.92 / 868.35 / 915 MHz (or the chosen band) and records bursts that pass the signal threshold |
 | **Capture** | stays on one frequency (the last event's) and records every burst |
 | **Follow** | stays on the last event's frequency, matches each burst against it (same decoded transmitter, or the same pulse shape) and vibrates twice on a match; the screen becomes a **Geiger counter**: the live RSSI big, the peak and the noise floor, a -100..-30 dBm bar, and speaker clicks that quicken from a slow background tick to a crackle as you get closer to the source (*RF Geiger clicks* turns the sound off; the meter stays) |
 | **NFC** | the NFC chip's external-field detector: logs when a reader's 13.56 MHz field appears and for how long (no polling, no UID) |
@@ -242,7 +242,7 @@ imported twice.
 **RF analyzer** (tray panel → *RF Hunter analyzer*), meant to be read at a glance:
 
 - a summary: signals, noise, NFC fields, frequencies, the last capture and the strongest one;
-- **ACTIVITY**: time across, one lane per band (315 / 433 / 868, NFC), one dot per capture — bigger is
+- **ACTIVITY**: time across, one lane per band (315 / 433 / 868, plus 915 and NFC when present), one dot per capture — bigger is
   longer, the colour is the strength, a hollow dot is noise; a click selects it;
 - **CAPTURES**: every capture in local time with frequency, strength, length, recorded edges, its group
   (captures that look alike: #1 is the most frequent) and a verdict — the decoded protocol (`KeeLoq 66b`,

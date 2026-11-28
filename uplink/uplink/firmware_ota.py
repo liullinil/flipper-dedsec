@@ -12,7 +12,7 @@ from bleak import BleakClient
 
 from .firmware_rpc import FirmwareRpc
 from .paired_ble import paired_devices
-from .updater import REPO, download_asset, release_asset
+from .updater import REPO, download_asset, open_release_url, release_asset
 
 MAX_BUNDLE = 64 * 1024 * 1024
 SAFE_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,95}\Z")
@@ -22,7 +22,7 @@ def release_package():
     headers = {"User-Agent": "DedSec-Uplink", "Accept": "application/vnd.github+json"}
     req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
                                  headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as response:
+    with open_release_url(req, timeout=30) as response:
         release = json.load(response)
     tag = release["tag_name"]
     name = f"dedsec-f7-{tag[1:]}.tgz"

@@ -15,6 +15,8 @@ import hashlib
 import json
 import logging
 import re
+import ssl
+import sys
 import threading
 import time
 import urllib.request
@@ -23,7 +25,7 @@ import zlib
 REPO = "liullinil/flipper-dedsec"
 ASSET = "dedsec_uplink.fap"
 COMPANION_ASSET = "DedSecUplink.exe"
-COMPANION_VERSION = "1.6.0"
+COMPANION_VERSION = "1.6.1"
 CHECK_EVERY = 30 * 60      # seconds between release checks
 CHUNK = 192                # raw bytes per chunk (256 base64 chars, fits the Flipper's line buffer)
 WINDOW = 4                 # chunks in flight for apps from 1.2.0 on
@@ -38,6 +40,19 @@ log = logging.getLogger("uplink.update")
 def parse_version(text):
     nums = [int(x) for x in re.findall(r"\d+", text or "")[:3]]
     return tuple(nums + [0] * (3 - len(nums)))
+
+
+def open_release_url(request, timeout):
+    if sys.version_info >= (3, 10):
+        import truststore
+        context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    else:
+        # Python 3.9 lacks the chain APIs used by truststore. Keep the system
+        # roots and supplement its OpenSSL verifier with Mozilla's root store.
+        import certifi
+        context = ssl.create_default_context()
+        context.load_verify_locations(cafile=certifi.where())
+    return urllib.request.urlopen(request, timeout=timeout, context=context)
 
 
 def release_asset(repo, release, name, max_size):
@@ -58,7 +73,7 @@ def release_asset(repo, release, name, max_size):
 
 def download_asset(asset):
     req = urllib.request.Request(asset["url"], headers={"User-Agent": "dedsec-uplink"})
-    with urllib.request.urlopen(req, timeout=120) as response:
+    with open_release_url(req, timeout=120) as response:
         data = response.read(asset["size"] + 1)
     if len(data) != asset["size"] or hashlib.sha256(data).hexdigest() != asset["sha256"]:
         raise ValueError("Release asset size or SHA-256 mismatch")
@@ -102,7 +117,7 @@ class Updater:
             req = urllib.request.Request(
                 f"https://api.github.com/repos/{self.repo}/releases/latest",
                 headers={"User-Agent": "dedsec-uplink", "Accept": "application/vnd.github+json"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            with open_release_url(req, timeout=15) as resp:
                 rel = json.load(resp)
             asset = release_asset(self.repo, rel, ASSET, 512 * 1024)
             companion = release_asset(self.repo, rel, COMPANION_ASSET, 128 * 1024 * 1024)

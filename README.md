@@ -6,7 +6,7 @@
 
 ## Установка
 
-1. Скачайте `dedsec-f7-1.6.0.tgz` и `DedSecUplink.exe` из [релиза 1.6.0](https://github.com/liullinil/flipper-dedsec/releases/tag/v1.6.0).
+1. Скачайте `dedsec-f7-1.6.1.tgz` и `DedSecUplink.exe` из [релиза 1.6.1](https://github.com/liullinil/flipper-dedsec/releases/tag/v1.6.1).
 2. Для установки по USB откройте qFlipper и выберите **Install from file** → архив `.tgz`. Также можно распаковать папку из архива целиком в **SD/update/** и открыть её **update.fuf** на Flipper.
 3. Для установки по Bluetooth вернитесь на рабочий стол Flipper, включите Bluetooth и выполните сопряжение штатного **Flipper** в настройках Windows по коду с его экрана. В трее Uplink откройте **Firmware OTA…**, выберите устройство и пакет, затем **Install and reboot Flipper**. Companion сверяет скачанный релиз по SHA-256, проверяет файлы на карте и передаёт установку штатному загрузчику.
 4. Для мониторинга запустите на Flipper **Apps → Bluetooth → DedSec Uplink**. В настройках Bluetooth Windows отдельно свяжите профиль **DedSec** с этим же Flipper по коду на экране. После этого в трее появится подключение, а на Flipper — вкладки **CDX** и **CLD**. Для перехода с версии 1.5.3 установите оба компонента 1.6.

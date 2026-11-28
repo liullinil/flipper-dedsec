@@ -145,13 +145,13 @@ interpreter.
   are shown in a dialog and logged.
 * A summary on top: signals, noise, NFC fields, the frequencies in use (captures less than 100 kHz
   apart count as one channel), the last capture and the strongest one.
-* **ACTIVITY**: local time across, one lane per band (315 / 433 / 868 MHz always, then NFC and
+* **ACTIVITY**: local time across, one lane per band (315 / 433 / 868 MHz always, then 915 MHz, NFC and
   other frequencies when present), one dot per capture: radius from the length, colour from the
   peak RSSI, hollow for noise; a click selects the nearest dot. Even one capture gets a readable
   axis (at least ten minutes wide).
 * **CAPTURES**: a table, newest first, in local time: MHz, peak dBm, length, recorded edges,
   group (`#1` is the most frequent family of real signals) and the verdict. Search, the band chips
-  (ALL / 315 / 433 / 868 / NFC) and HIDE NOISE filter it.
+  (ALL / 315 / 433 / 868 / 915 / NFC) and HIDE NOISE filter it.
 * The selected capture: details with the verdict explained in plain words, the **recorded
   pulses** drawn as a pulse train (alternating levels, scaled to fit), the captures it **looks
   like** (same family of real signals, with the match and its reason; a click selects one) and a

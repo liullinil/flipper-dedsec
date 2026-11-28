@@ -1,6 +1,7 @@
 """Flipper app updates: automatic push, pacing for old apps, giving up on a dead transfer."""
 import base64
 import hashlib
+import ssl
 
 import pytest
 
@@ -32,6 +33,17 @@ def make(version, data=b"x" * 2000):
 
 def chunks(lines):
     return [line for line in lines if line.startswith("UD|")]
+
+
+def test_release_https_checks_certificate_and_hostname(monkeypatch):
+    captured = {}
+    def open_url(request, **options):
+        captured.update(options)
+        return object()
+    monkeypatch.setattr(up.urllib.request, "urlopen", open_url)
+    up.open_release_url("https://api.github.com/", 15)
+    assert captured["context"].check_hostname
+    assert captured["context"].verify_mode == ssl.CERT_REQUIRED
 
 
 def test_old_apps_get_one_chunk_at_a_time(clock):
